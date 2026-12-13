@@ -25,7 +25,7 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 	private RoleEnum $role;
 
 	#[ORM\Column(length: 255, nullable: true)]
-	private ?string $password = null; // Pour les parents
+	private ?string $motDePasse = null; // Pour les parents
 
 	#[ORM\Column(length: 4, nullable: true)]
 	private ?string $codePin = null; // Pour les enfants (hashé)
@@ -62,14 +62,14 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this;
 	}
 
-	public function getPassword(): ?string
+	public function getMotDePasse(): ?string
 	{
-		return $this->password;
+		return $this->motDePasse;
 	}
 
-	public function setPassword(?string $password): static
+	public function setMotDePasse(?string $motDePasse): static
 	{
-		$this->password = $password;
+		$this->motDePasse = $motDePasse;
 
 		return $this;
 	}
@@ -98,18 +98,39 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 		return $this;
 	}
 
+	/**
+	 * @see UserInterface
+	 */
+	public function getUserIdentifier(): string
+	{
+		// Le prénom sert d'identifiant unique pour la connexion
+		return (string) $this->prenom;
+	}
+
+	/**
+	 * @see UserInterface
+	 */
 	public function getRoles(): array
 	{
+		// On retourne directement la valeur de l'Enum (ex: 'ROLE_PARENT')
 		return [$this->role->value];
 	}
 
-	public function getUserIdentifier(): string
-	{
-		return $this->prenom;
-	}
-
+	/**
+	 * @see UserInterface
+	 */
 	public function eraseCredentials(): void
 	{
-		return;
+		// Rien à faire ici car on ne stocke pas de mot de passe en clair
+	}
+
+	/**
+	 * @see PasswordAuthenticatedUserInterface
+	 */
+	public function getPassword(): ?string
+	{
+		// Renvoie le mot de passe hashé pour les parents.
+		// Pour les enfants, le mot de passe est null (ils utilisent le codePin).
+		return $this->motDePasse;
 	}
 }
