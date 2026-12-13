@@ -38,8 +38,10 @@ final class CalendrierSemaineAction extends AbstractController
 			/** @var TachePlanifiee $tache */
 			$date = $tache->getDatePrevue()->format("Y-m-d");
 			$tachesParJour[$date][] = new TacheDto(
+				id: $tache->getId(),
 				icone: $tache->getModeleTache()->getIcone(),
 				nom: $tache->getModeleTache()->getNom(),
+				statutCode: $tache->getStatut()->getCode(),
 				statutLibelle: $tache->getStatut()->getLibelle()
 			);
 		}

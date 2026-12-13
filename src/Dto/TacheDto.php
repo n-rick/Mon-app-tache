@@ -6,8 +6,10 @@ namespace App\Dto;
 readonly final class TacheDto
 {
 	public function __construct(
+		public int $id,
 		public string $icone,
 		public string $nom,
+		public string $statutCode,
 		public string $statutLibelle
 	) {
 	}

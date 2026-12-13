@@ -21,27 +21,52 @@
     </div>
 
     <h3>Ma semaine</h3>
-    
+
     <div class="grid">
         {% set jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
-        
+
         {% for i in 0..6 %}
             {% set dateJour = debutSemaine|date_modify("+" ~ i ~ " days") %}
             {% set dateKey = dateJour|date('Y-m-d') %}
-            
+
             <article style="padding: 1rem; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 1rem;">
                 <header style="font-weight: bold; margin-bottom: 0.5rem;">
                     {{ jours[i] }} {{ dateJour|date('d/m') }}
                 </header>
-                
+
                 {% if calendrier.tachesParJour[dateKey] is defined %}
                     {% for tache in calendrier.tachesParJour[dateKey] %}
-                        <div style="background: #f4f4f4; padding: 0.5rem; border-radius: 5px; margin-bottom: 0.5rem;">
-                            <span style="font-size: 1.5em;">{{ tache.icone }}</span>
-                            <strong>{{ tache.nom }}</strong><br>
-                            <small>Statut : {{ tache.statutLibelle }}</small>
-                        </div>
-                    {% endfor %}
+    <div class="tache-card" style="background: #f4f4f4; padding: 0.8rem; border-radius: 5px; margin-bottom: 0.5rem;">
+        <span style="font-size: 1.5em;">{{ tache.icone }}</span>
+        <strong>{{ tache.nom }}</strong><br>
+        <small class="tache-statut">Statut : {{ tache.statutLibelle }}</small>
+
+        {# On affiche le bouton seulement si la tâche est "A_FAIRE" #}
+        {# Bouton Démarrer #}
+        {% if tache.statutCode == 'A_FAIRE' %}
+          <button 
+        style="margin-top: 10px; padding: 5px 10px; font-size: 14px;"
+        data-controller="tache"
+        data-action="click->tache#demarrer"
+        data-tache-url-value="{{ path('api_tache_demarrer', {'id': tache.id}) }}"
+          >
+        Je commence
+        </button>
+      {% endif %}
+
+      {# Bouton Terminer #}
+      {% if tache.statutCode == 'EN_COURS' %}
+      <button 
+        style="margin-top: 10px; padding: 5px 10px; font-size: 14px; background-color: #2ecc71; border-color: #2ecc71;"
+        data-controller="tache"
+        data-action="click->tache#terminer"
+        data-tache-url-value="{{ path('api_tache_terminer', {'id': tache.id}) }}"
+        >
+        J'ai terminé !
+        </button>
+      {% endif %}
+    </div>
+{% endfor %}
                 {% else %}
                     <p style="color: #999; font-size: 0.9em;">Aucune tâche</p>
                 {% endif %}
