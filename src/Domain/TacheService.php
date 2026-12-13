@@ -5,6 +5,7 @@ namespace App\Domain;
 
 use App\Entity\TachePlanifiee;
 use App\Enum\StatutTacheEnum;
+use App\Enum\TypeJournalEnum;
 use App\Repository\StatutTacheRepository;
 use App\Repository\TachePlanifieeRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,7 +16,8 @@ final class TacheService
 	public function __construct(
 		private readonly TachePlanifieeRepository $tacheRepository,
 		private readonly StatutTacheRepository $statutRepository,
-		private readonly EntityManagerInterface $em
+		private readonly EntityManagerInterface $em,
+		private readonly FinanceService $financeService
 	) {
 	}
 
@@ -63,6 +65,55 @@ final class TacheService
 		$tache->setStatut($statutAValider);
 		$this->em->flush();
 
+		return $tache;
+	}
+
+	/** @return \App\Entity\TachePlanifiee[] */
+	public function getTachesAValider(): array
+	{
+		return $this->tacheRepository
+			->createQueryBuilder("t")
+			->join("t.statut", "s")
+			->where("s.code = :statut")
+			->setParameter("statut", StatutTacheEnum::A_VALIDER->value)
+			->orderBy("t.datePrevue", "ASC")
+			->getQuery()
+			->getResult();
+	}
+
+	public function valider(int $tacheId): TachePlanifiee
+	{
+		$tache = $this->tacheRepository->find($tacheId);
+
+		if (!$tache) {
+			throw new NotFoundHttpException("Tâche introuvable");
+		}
+
+		// Règle métier : on ne valide qu'une tâche en attente
+		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_VALIDER->value) {
+			throw new \DomainException(
+				'Cette tâche n\'est pas en attente de validation.'
+			);
+		}
+
+		$statutValide = $this->statutRepository->findOneBy([
+			"code" => StatutTacheEnum::VALIDE->value,
+		]);
+		$tache->setStatut($statutValide);
+
+		// On boucle sur les enfants assignés (utile si tâche partagée)
+		foreach ($tache->getAssignations() as $enfant) {
+			$this->financeService->crediter(
+				$enfant,
+				$tache->getModeleTache()->getMontant(),
+				TypeJournalEnum::TACHE_VALIDEE,
+				$tache->getModeleTache()->getNom() .
+					" du " .
+					$tache->getDatePrevue()->format("d/m/Y")
+			);
+		}
+
+		$this->em->flush();
 		return $tache;
 	}
 }

@@ -108,7 +108,9 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
 		}
 
 		// 3. Sinon, page d'accueil par défaut (pour les parents)
-		return new RedirectResponse($this->urlGenerator->generate("app_home"));
+		return new RedirectResponse(
+			$this->urlGenerator->generate("app_parent_dashboard")
+		);
 	}
 
 	protected function getLoginUrl(Request $request): string

@@ -13,7 +13,11 @@ export default class extends Controller {
         this._appelerApi(event, "Envoi...");
     }
 
-    async _appelerApi(event, texteChargement) {
+    valider(event) {
+        this._appelerApi(event, "Validation...", true);
+    }
+
+    async _appelerApi(event, texteChargement, supprimerCarte = false) {
         event.preventDefault();
 
         const bouton = event.currentTarget;
@@ -40,7 +44,17 @@ export default class extends Controller {
 
             // Mise à jour de l'interface
             statutSpan.textContent = "Statut : " + data.statutLibelle;
-            bouton.remove();
+
+            if (supprimerCarte) {
+                // Si c'est une validation, on retire complètement la carte du tableau de bord
+                carte.remove();
+                // Optionnel : recharger si le tableau est vide
+                if (document.querySelectorAll(".tache-card").length === 0) {
+                    window.location.reload();
+                }
+            } else {
+                bouton.remove();
+            }
 
             // Optionnel : Si on veut recharger la page pour faire apparaître le prochain bouton
             // window.location.reload();

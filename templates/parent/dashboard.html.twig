@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord - Parents{% endblock %}
+
+{% block body %}
+<main class="container">
+    <nav>
+        <ul>
+            <li><strong>Espace Parents</strong></li>
+        </ul>
+        <ul>
+            <li><a href="{{ path('app_logout') }}" role="button" class="secondary outline">Déconnexion</a></li>
+        </ul>
+    </nav>
+
+    <h2>Tâches en attente de validation</h2>
+
+    {% if taches is empty %}
+        <article style="text-align: center;">
+            <p>Aucune tâche en attente. Tout est à jour ! 🎉</p>
+        </article>
+    {% else %}
+        <div class="grid">
+            {% for tache in taches %}
+                <article class="tache-card">
+                    <header>
+                        <span style="font-size: 1.5em;">{{ tache.icone }}</span>
+                        <strong>{{ tache.nom }}</strong>
+                    </header>
+                    <p class="tache-statut">Statut : <strong>{{ tache.statutLibelle }}</strong></p>
+                    
+                    <div class="grid">
+    <button 
+        data-controller="tache"
+        data-action="click->tache#valider"
+        data-tache-url-value="{{ path('api_tache_valider', {'id': tache.id}) }}"
+    >
+        ✅ Valider
+    </button>
+    <button 
+        class="secondary"
+        onclick="alert('La logique de pénalité arrive dans le prochain bloc !')"
+    >
+        ❌ À refaire
+    </button>
+</div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+</main>
+{% endblock %}
