@@ -65,24 +65,24 @@ class TachePlanifiee
 		return $this;
 	}
 
-	public function getStatutTache(): ?StatutTache
+	public function getStatut(): ?StatutTache
 	{
-		return $this->statutTache;
+		return $this->statut;
 	}
 
-	public function setStatutTache(?StatutTache $statutTache): static
+	public function setStatut(?StatutTache $statut): static
 	{
-		$this->statutTache = $statutTache;
+		$this->statut = $statut;
 
 		return $this;
 	}
 
-	public function getDatePrevue(): ?\DateTimeImmutable
+	public function getDatePrevue(): ?\DateTimeInterface
 	{
 		return $this->datePrevue;
 	}
 
-	public function setDatePrevue(?\DateTimeImmutable $datePrevue): static
+	public function setDatePrevue(?\DateTimeInterface $datePrevue): static
 	{
 		$this->datePrevue = $datePrevue;
 

@@ -23,11 +23,17 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
 
 	public const LOGIN_ROUTE = "app_login";
 
+	public function __construct(
+		private UrlGeneratorInterface $urlGenerator,
+		private \Doctrine\ORM\EntityManagerInterface $entityManager
+	) {
+	}
+
 	public function authenticate(Request $request): Passport
 	{
 		// On récupère ce que l'utilisateur a tapé dans le formulaire
-		$prenom = $request->request->get("prenom", "");
-		$code = $request->request->get("code", "");
+		$prenom = trim((string) $request->request->get("prenom", ""));
+		$code = trim((string) $request->request->get("code", ""));
 
 		$request
 			->getSession()
@@ -84,15 +90,25 @@ class AppAuthenticator extends AbstractLoginFormAuthenticator
 		TokenInterface $token,
 		string $firewallName
 	): ?Response {
+		/** @var \App\Entity\Utilisateur $user */
+		$user = $token->getUser();
+
+		// 1. Si c'est un enfant, on l'envoie TOUJOURS sur son calendrier, peu importe où il voulait aller
+		if ($user->getRole() === \App\Enum\RoleEnum::ENFANT) {
+			return new RedirectResponse(
+				$this->urlGenerator->generate("app_enfant_calendrier")
+			);
+		}
+
+		// 2. Pour les parents, on respecte la page où ils voulaient aller
 		if (
 			$targetPath = $this->getTargetPath($request->getSession(), $firewallName)
 		) {
 			return new RedirectResponse($targetPath);
 		}
 
-		// For example:
-		// return new RedirectResponse($this->urlGenerator->generate('some_route'));
-		throw new \Exception("TODO: provide a valid redirect inside " . __FILE__);
+		// 3. Sinon, page d'accueil par défaut (pour les parents)
+		return new RedirectResponse($this->urlGenerator->generate("app_home"));
 	}
 
 	protected function getLoginUrl(Request $request): string
