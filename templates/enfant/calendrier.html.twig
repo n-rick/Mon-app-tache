@@ -53,6 +53,28 @@
         Je commence
         </button>
       {% endif %}
+      {# Boutons pour le statut A_REFAIRE #}
+{% if tache.statutCode == 'A_REFAIRE' %}
+    <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;">
+        <button 
+            style="margin-bottom: 0; padding: 5px 10px; font-size: 14px; background-color: #f39c12; border-color: #f39c12;"
+            data-controller="tache"
+            data-action="click->tache#reprendre"
+            data-tache-url-value="{{ path('api_tache_reprendre', {'id': tache.id}) }}"
+        >
+            Je la refais
+        </button>
+        <button 
+            class="secondary"
+            style="margin-bottom: 0; padding: 5px 10px; font-size: 14px;"
+            data-controller="tache"
+            data-action="click->tache#abandonner"
+            data-tache-url-value="{{ path('api_tache_abandonner', {'id': tache.id}) }}"
+        >
+            J'abandonne
+        </button>
+    </div>
+{% endif %}
 
       {# Bouton Terminer #}
       {% if tache.statutCode == 'EN_COURS' %}

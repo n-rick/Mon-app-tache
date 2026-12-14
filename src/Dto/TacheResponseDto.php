@@ -12,8 +12,10 @@ readonly final class TacheResponseDto
 		public string $nom,
 		public string $icone,
 		public string $statutCode,
-		public string $statutLibelle
+		public string $statutLibelle,
+		public array $assigneA
 	) {
+		// <-- Liste des prénoms
 	}
 
 	public static function fromEntity(TachePlanifiee $tache): self
@@ -23,7 +25,12 @@ readonly final class TacheResponseDto
 			nom: $tache->getModeleTache()->getNom(),
 			icone: $tache->getModeleTache()->getIcone(),
 			statutCode: $tache->getStatut()->getCode(),
-			statutLibelle: $tache->getStatut()->getLibelle()
+			statutLibelle: $tache->getStatut()->getLibelle(),
+			// On récupère les prénoms des utilisateurs assignés
+			assigneA: array_map(
+				fn($user) => $user->getPrenom(),
+				$tache->getAssignations()->toArray()
+			)
 		);
 	}
 }

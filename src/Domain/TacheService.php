@@ -157,4 +157,44 @@ final class TacheService
 		$this->em->flush();
 		return $tache;
 	}
+
+	public function reprendre(int $tacheId): TachePlanifiee
+	{
+		$tache = $this->tacheRepository->find($tacheId);
+		if (!$tache) {
+			throw new NotFoundHttpException("Tâche introuvable");
+		}
+		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_REFAIRE->value) {
+			throw new \DomainException(
+				'Seule une tâche "À refaire" peut être reprise.'
+			);
+		}
+
+		$statutEnCours = $this->statutRepository->findOneBy([
+			"code" => StatutTacheEnum::EN_COURS->value,
+		]);
+		$tache->setStatut($statutEnCours);
+		$this->em->flush();
+		return $tache;
+	}
+
+	public function abandonner(int $tacheId): TachePlanifiee
+	{
+		$tache = $this->tacheRepository->find($tacheId);
+		if (!$tache) {
+			throw new NotFoundHttpException("Tâche introuvable");
+		}
+		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_REFAIRE->value) {
+			throw new \DomainException(
+				'Seule une tâche "À refaire" peut être abandonnée.'
+			);
+		}
+
+		$statutNonFait = $this->statutRepository->findOneBy([
+			"code" => StatutTacheEnum::NON_FAIT->value,
+		]);
+		$tache->setStatut($statutNonFait);
+		$this->em->flush();
+		return $tache;
+	}
 }

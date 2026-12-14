@@ -13,6 +13,14 @@ export default class extends Controller {
         this._appelerApi(event, "Validation...", null, true);
     }
 
+    reprendre(event) {
+        this._appelerApi(event, "En cours...");
+    }
+
+    abandonner(event) {
+        this._appelerApi(event, "Abandon...", null, true); // true = on supprime la carte
+    }
+
     marquerARefaire(event) {
         // On récupère la valeur du select qui se trouve dans la même carte
         const carte = event.currentTarget.closest(".tache-card");

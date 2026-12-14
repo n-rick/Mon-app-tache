@@ -23,12 +23,16 @@
         <div class="grid">
             {% for tache in taches %}
                 <article class="tache-card">
-                    <header>
-                        <span style="font-size: 1.5em;">{{ tache.icone }}</span>
-                        <strong>{{ tache.nom }}</strong>
-                    </header>
-                    <p class="tache-statut">Statut : <strong>
-                    <div class="grid">
+    <header>
+        <span style="font-size: 1.5em;">{{ tache.icone }}</span>
+        <strong>{{ tache.nom }}</strong>
+    </header>
+
+    
+    <p class="tache-statut">
+        <strong>Pour : {{ tache.assigneA|join(', ') }}</strong><br>
+        <small>Statut : {{ tache.statutLibelle }}</small>
+    </p>
     <button 
         data-controller="tache"
         data-action="click->tache#valider"
