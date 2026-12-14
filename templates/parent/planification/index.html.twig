@@ -1,0 +1,87 @@
+{% set statutsVerrouilles = ['VALIDE', 'A_REFAIRE', 'NON_FAIT'] %}
+{% extends 'base.html.twig' %}
+
+{% block title %}Planification de la semaine{% endblock %}
+
+{% block body %}
+<main class="container">
+    <header class="app-nav">
+        <strong>Planification</strong>
+        <div class="nav-links">
+            <a href="{{ path('app_parent_dashboard') }}" role="button" class="secondary outline nav-btn">← Dashboard</a>
+            <a href="{{ path('app_parent_taches_index') }}" role="button" class="secondary outline nav-btn">Catalogue</a>
+            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
+        </div>
+    </header>
+
+    <details>
+        <summary role="button">➕ Ajouter une tâche</summary>
+        <article>
+            {{ form_start(form) }}
+                {{ form_row(form.modeleTache) }}
+                {{ form_row(form.datePrevue) }}
+                {{ form_row(form.assignations) }}
+                <button type="submit">Planifier</button>
+            {{ form_end(form) }}
+        </article>
+    </details>
+
+    <div class="week-nav">
+        <a href="{{ path('app_parent_planification', {'debut': debutSemaine|date_modify('-7 days')|date('Y-m-d')}) }}" role="button" class="secondary outline">← Préc.</a>
+        <span class="week-label">{{ debutSemaine|date('d/m') }} → {{ debutSemaine|date_modify('+6 days')|date('d/m') }}</span>
+        <a href="{{ path('app_parent_planification', {'debut': debutSemaine|date_modify('+7 days')|date('Y-m-d')}) }}" role="button" class="secondary outline">Suiv. →</a>
+    </div>
+
+    {% set jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
+    {% for i in 0..6 %}
+        {% set dateJour = debutSemaine|date_modify("+" ~ i ~ " days") %}
+        {% set dateKey = dateJour|date('Y-m-d') %}
+        <article class="tache-card">
+            <header style="font-weight: bold; margin-bottom: 0.5rem; font-size: 0.95rem;">
+                {{ jours[i] }} {{ dateJour|date('d/m') }}
+            </header>
+            {% if tachesParJour[dateKey] is defined %}
+                {% for tache in tachesParJour[dateKey] %}
+                    
+...
+<div style="background: #f1f5f9; padding: 0.6rem; border-radius: 6px; margin-bottom: 0.4rem;">
+    <div class="tache-header" style="margin-bottom: 0.2rem;">
+        <div class="tache-titre">
+            <span>{{ tache.icone }}</span>
+            <strong>{{ tache.nom }}</strong>
+        </div>
+        <span class="tag-enfant">{{ tache.assigneA|join(', ') }}</span>
+    </div>
+
+    <span class="badge-statut statut-{{ tache.statutCode|lower }}">{{ tache.statutLibelle }}</span>
+
+    {% if tache.statutCode not in statutsVerrouilles %}
+        <div style="display: flex; gap: 0.4rem; margin-top: 0.5rem;">
+            <a href="{{ path('app_parent_tache_edit_planifiee', {'id': tache.id}) }}"
+               role="button" class="secondary outline"
+               style="padding: 0.3rem 0.6rem; font-size: 0.8rem; margin: 0;">
+                ✍️
+            </a>
+            <form method="post"
+                  action="{{ path('app_parent_tache_delete', {'id': tache.id}) }}"
+                  onsubmit="return confirm('Supprimer cette tâche ?');"
+                  style="margin: 0;">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_tache_' ~ tache.id) }}">
+                <button type="submit" class="secondary outline"
+                        style="padding: 0.3rem 0.6rem; font-size: 0.8rem; margin: 0;">
+                    ❌
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <small style="display: block; margin-top: 0.4rem; color: #6b7280;">🔒 Clôturée financièrement</small>
+    {% endif %}
+</div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #999; font-size: 0.85em; margin-bottom: 0;">Aucune tâche</p>
+            {% endif %}
+        </article>
+    {% endfor %}
+</main>
+{% endblock %}

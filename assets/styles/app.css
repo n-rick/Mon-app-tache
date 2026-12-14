@@ -1,3 +1,160 @@
+html,
 body {
-    background-color: skyblue;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    background-color: #87ceeb; /* fond bleu actuel */
 }
+main.container {
+    max-width: 100%;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+table {
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+th,
+td {
+    padding: 0.5rem 0.4rem;
+    white-space: nowrap;
+}
+@media (max-width: 576px) {
+    .hide-mobile {
+        display: none;
+    }
+}
+/* Barre de navigation mobile compacte */
+.app-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+.app-nav .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+.app-nav a.nav-btn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
+    margin: 0;
+    border-radius: 6px;
+}
+
+/* Sélecteur de semaine compact */
+.week-nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 1rem 0 1.5rem;
+}
+.week-nav a {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+    margin: 0;
+    white-space: nowrap;
+    text-align: center;
+}
+.week-label {
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+/* Cartes de tâches */
+.tache-card {
+    padding: 0.9rem;
+    margin-bottom: 0.6rem;
+    border-radius: 8px;
+}
+.tache-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+.tache-titre {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1rem;
+}
+.tag-enfant {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+.badge-statut {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: #e5e7eb;
+    color: #374151;
+}
+.actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+    align-items: start;
+}
+.actions-grid button,
+.actions-grid select {
+    margin-bottom: 0;
+    padding: 0.45rem;
+    font-size: 0.85rem;
+}
+
+/* === Badges de statut (couleur par statut) === */
+.badge-statut {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+}
+.statut-a_faire {
+    background: #e5e7eb;
+    color: #374151;
+} /* gris */
+.statut-en_cours {
+    background: #fef3c7;
+    color: #92400e;
+} /* jaune/orange */
+.statut-a_valider {
+    background: #dbeafe;
+    color: #1e40af;
+} /* bleu */
+.statut-valide {
+    background: #d1fae5;
+    color: #065f46;
+} /* vert */
+.statut-a_refaire {
+    background: #fee2e2;
+    color: #991b1b;
+} /* rouge clair */
+.statut-non_fait {
+    background: #f3f4f6;
+    color: #6b7280;
+    text-decoration: line-through;
+} /* grisé barré */
