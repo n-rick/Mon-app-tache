@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ modele.nom }}{% endblock %}
+
+{% block body %}
+<main class="container">
+    <nav>
+        <ul>
+            <li><a href="{{ path('app_parent_taches_index') }}">← Catalogue</a></li>
+        </ul>
+    </nav>
+
+    <h2>
+    {% if modele.id %}
+        Modifier : {{ modele.icone }} {{ modele.nom }}
+    {% else %}
+        Nouvelle tâche
+    {% endif %}
+</h2>
+
+    {{ form_start(form) }}
+        {{ form_row(form.code) }}
+        {{ form_row(form.nom) }}
+        {{ form_row(form.icone) }}
+        {{ form_row(form.dureeParDefaut) }}
+        {{ form_row(form.montant) }}
+
+        <button type="submit">Enregistrer</button>
+    {{ form_end(form) }}
+</main>
+{% endblock %}

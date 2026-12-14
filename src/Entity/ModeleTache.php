@@ -30,7 +30,7 @@ class ModeleTache
 	private ?int $dureeParDefaut = null; // en minutes
 
 	#[ORM\Column(type: "decimal", precision: 8, scale: 2, nullable: true)]
-	private string $montant = "0.00";
+	private ?string $montant = "0.00";
 
 	public function getId(): ?int
 	{
@@ -85,12 +85,12 @@ class ModeleTache
 		return $this;
 	}
 
-	public function getMontant(): string
+	public function getMontant(): ?string
 	{
 		return $this->montant;
 	}
 
-	public function setMontant(string $montant): static
+	public function setMontant(?string $montant): static
 	{
 		$this->montant = $montant;
 		return $this;

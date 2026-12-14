@@ -5,13 +5,14 @@
 {% block body %}
 <main class="container">
     <nav>
-        <ul>
-            <li><strong>Espace Parents</strong></li>
-        </ul>
-        <ul>
-            <li><a href="{{ path('app_logout') }}" role="button" class="secondary outline">Déconnexion</a></li>
-        </ul>
-    </nav>
+    <ul>
+        <li><strong>Espace Parents</strong></li>
+    </ul>
+    <ul>
+        <li><a href="{{ path('app_parent_taches_index') }}">Catalogue</a></li>
+        <li><a href="{{ path('app_logout') }}" role="button" class="secondary outline">Déconnexion</a></li>
+    </ul>
+</nav>
 
     <h2>Tâches en attente de validation</h2>
 
