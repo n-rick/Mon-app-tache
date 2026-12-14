@@ -27,8 +27,7 @@
                         <span style="font-size: 1.5em;">{{ tache.icone }}</span>
                         <strong>{{ tache.nom }}</strong>
                     </header>
-                    <p class="tache-statut">Statut : <strong>{{ tache.statutLibelle }}</strong></p>
-                    
+                    <p class="tache-statut">Statut : <strong>
                     <div class="grid">
     <button 
         data-controller="tache"
@@ -37,12 +36,24 @@
     >
         ✅ Valider
     </button>
-    <button 
-        class="secondary"
-        onclick="alert('La logique de pénalité arrive dans le prochain bloc !')"
-    >
-        ❌ À refaire
-    </button>
+    
+    <div style="display: flex; flex-direction: column; gap: 5px;">
+        <select style="margin-bottom: 0; padding: 5px; font-size: 14px;">
+            <option value="AUCUNE">Sans pénalité</option>
+            <option value="FAIBLE">Faible (-0.50 €)</option>
+            <option value="MOYENNE">Moyenne (-1.00 €)</option>
+            <option value="FORTE">Forte (-2.00 €)</option>
+        </select>
+        <button 
+            class="secondary" 
+            style="margin-bottom: 0;"
+            data-controller="tache"
+            data-action="click->tache#marquerARefaire"
+            data-tache-url-value="{{ path('api_tache_a_refaire', {'id': tache.id}) }}"
+        >
+            ❌ À refaire
+        </button>
+    </div>
 </div>
                 </article>
             {% endfor %}

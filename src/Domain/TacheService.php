@@ -116,4 +116,45 @@ final class TacheService
 		$this->em->flush();
 		return $tache;
 	}
+
+	public function marquerARefaire(
+		int $tacheId,
+		\App\Enum\PenaliteEnum $penaliteEnum
+	): TachePlanifiee {
+		$tache = $this->tacheRepository->find($tacheId);
+
+		if (!$tache) {
+			throw new NotFoundHttpException("Tâche introuvable");
+		}
+
+		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_VALIDER->value) {
+			throw new \DomainException(
+				"Cette tâche ne peut pas être marquée à refaire."
+			);
+		}
+
+		$statutARefaire = $this->statutRepository->findOneBy([
+			"code" => StatutTacheEnum::A_REFAIRE->value,
+		]);
+		$tache->setStatut($statutARefaire);
+		$tache->setPenalite($penaliteEnum);
+
+		// Application de la pénalité financière pour chaque enfant assigné
+		if ($penaliteEnum->montant() !== 0.0) {
+			foreach ($tache->getAssignations() as $enfant) {
+				$this->financeService->debiter(
+					$enfant,
+					(string) $penaliteEnum->montant(),
+					TypeJournalEnum::PENALITE,
+					"Pénalité : " .
+						$tache->getModeleTache()->getNom() .
+						" du " .
+						$tache->getDatePrevue()->format("d/m/Y")
+				);
+			}
+		}
+
+		$this->em->flush();
+		return $tache;
+	}
 }

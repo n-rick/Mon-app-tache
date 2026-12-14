@@ -1,25 +1,34 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-    static values = {
-        url: String
-    };
+    static values = { url: String };
 
     demarrer(event) {
         this._appelerApi(event, "Patientez...");
     }
-
     terminer(event) {
         this._appelerApi(event, "Envoi...");
     }
-
     valider(event) {
-        this._appelerApi(event, "Validation...", true);
+        this._appelerApi(event, "Validation...", null, true);
     }
 
-    async _appelerApi(event, texteChargement, supprimerCarte = false) {
-        event.preventDefault();
+    marquerARefaire(event) {
+        // On récupère la valeur du select qui se trouve dans la même carte
+        const carte = event.currentTarget.closest(".tache-card");
+        const select = carte.querySelector("select");
+        const penalite = select ? select.value : "AUCUNE";
 
+        this._appelerApi(event, "Envoi...", { penalite: penalite }, true);
+    }
+
+    async _appelerApi(
+        event,
+        texteChargement,
+        bodyData = null,
+        supprimerCarte = false
+    ) {
+        event.preventDefault();
         const bouton = event.currentTarget;
         const carte = bouton.closest(".tache-card");
         const statutSpan = carte.querySelector(".tache-statut");
@@ -28,36 +37,32 @@ export default class extends Controller {
         bouton.textContent = texteChargement;
 
         try {
-            const reponse = await fetch(this.urlValue, {
+            const options = {
                 method: "PATCH",
                 headers: {
                     Accept: "application/json",
                     "X-Requested-With": "XMLHttpRequest"
                 }
-            });
+            };
 
-            if (!reponse.ok) {
-                throw new Error("Erreur lors de la requête");
+            if (bodyData) {
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(bodyData);
             }
 
-            const data = await reponse.json();
+            const reponse = await fetch(this.urlValue, options);
+            if (!reponse.ok) throw new Error("Erreur");
 
-            // Mise à jour de l'interface
+            const data = await reponse.json();
             statutSpan.textContent = "Statut : " + data.statutLibelle;
 
             if (supprimerCarte) {
-                // Si c'est une validation, on retire complètement la carte du tableau de bord
                 carte.remove();
-                // Optionnel : recharger si le tableau est vide
-                if (document.querySelectorAll(".tache-card").length === 0) {
+                if (document.querySelectorAll(".tache-card").length === 0)
                     window.location.reload();
-                }
             } else {
                 bouton.remove();
             }
-
-            // Optionnel : Si on veut recharger la page pour faire apparaître le prochain bouton
-            // window.location.reload();
         } catch (erreur) {
             console.error(erreur);
             alert("Une erreur est survenue.");

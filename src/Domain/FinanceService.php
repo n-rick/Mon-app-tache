@@ -35,4 +35,33 @@ final class FinanceService
 		$this->em->persist($journal);
 		// Le flush sera fait par le service appelant pour garder la transaction globale
 	}
+
+	public function debiter(
+		Utilisateur $user,
+		string $montantDemande,
+		TypeJournalEnum $type,
+		string $description
+	): void {
+		$soldeActuel = (float) $user->getSoldeActuel();
+		$montantDemande = abs((float) $montantDemande); // <-- abs() ici
+
+		// Règle métier : on ne peut pas descendre en dessous de 0
+		$montantEffectif = min($soldeActuel, $montantDemande);
+
+		if ($montantEffectif <= 0) {
+			return;
+		}
+
+		$nouveauSolde = $soldeActuel - $montantEffectif;
+		$user->setSoldeActuel(number_format($nouveauSolde, 2, ".", ""));
+
+		$journal = new Journal();
+		$journal->setUtilisateur($user);
+		$journal->setDateOperation(new \DateTime());
+		$journal->setMontant(number_format(-$montantEffectif, 2, ".", ""));
+		$journal->setType($type);
+		$journal->setDescription($description);
+
+		$this->em->persist($journal);
+	}
 }
