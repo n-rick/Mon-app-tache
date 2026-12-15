@@ -28,6 +28,9 @@ class ParametreMensuel
 	#[ORM\Column(type: "decimal", precision: 8, scale: 2, nullable: true)]
 	private ?string $montantFinal = null;
 
+	#[ORM\Column(type: 'decimal', precision: 8, scale: 2)]
+    private string $montantBase = '15.00';
+
 	public function getId(): ?int
 	{
 		return $this->id;
@@ -80,4 +83,15 @@ class ParametreMensuel
 
 		return $this;
 	}
+
+    public function getMontantBase(): string
+    {
+        return $this->montantBase;
+    }
+
+    public function setMontantBase(string $montantBase): static
+    {
+        $this->montantBase = $montantBase;
+        return $this;
+    }
 }

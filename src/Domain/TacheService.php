@@ -21,6 +21,13 @@ final class TacheService
 	) {
 	}
 
+	/**
+	 * Summary of demarrer
+	 * @param int $tacheId
+	 * @throws NotFoundHttpException
+	 * @throws \DomainException
+	 * @return object
+	 */
 	public function demarrer(int $tacheId): TachePlanifiee
 	{
 		$tache = $this->tacheRepository->find($tacheId);
@@ -45,6 +52,13 @@ final class TacheService
 		return $tache;
 	}
 
+	/**
+	 * Summary of terminer
+	 * @param int $tacheId
+	 * @throws NotFoundHttpException
+	 * @throws \DomainException
+	 * @return object
+	 */
 	public function terminer(int $tacheId): TachePlanifiee
 	{
 		$tache = $this->tacheRepository->find($tacheId);
@@ -68,7 +82,7 @@ final class TacheService
 		return $tache;
 	}
 
-	/** @return \App\Entity\TachePlanifiee[] */
+	/** @return TachePlanifiee[] */
 	public function getTachesAValider(): array
 	{
 		return $this->tacheRepository
@@ -81,83 +95,87 @@ final class TacheService
 			->getResult();
 	}
 
-	public function valider(int $tacheId): TachePlanifiee
-	{
-		$tache = $this->tacheRepository->find($tacheId);
+	/**
+	 * Summary of valider
+	 * @param int $tacheId
+	 * @throws NotFoundHttpException
+	 * @throws \DomainException
+	 * @return object
+	 */
+    public function valider(int $tacheId): TachePlanifiee
+    {
+        $tache = $this->tacheRepository->find($tacheId);
 
-		if (!$tache) {
-			throw new NotFoundHttpException("Tâche introuvable");
-		}
+        if (!$tache) {
+            throw new NotFoundHttpException('Tâche introuvable');
+        }
 
-		// Règle métier : on ne valide qu'une tâche en attente
-		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_VALIDER->value) {
-			throw new \DomainException(
-				'Cette tâche n\'est pas en attente de validation.'
-			);
-		}
+        if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_VALIDER->value) {
+            throw new \DomainException('Cette tâche n\'est pas en attente de validation.');
+        }
 
-		$statutValide = $this->statutRepository->findOneBy([
-			"code" => StatutTacheEnum::VALIDE->value,
-		]);
-		$tache->setStatut($statutValide);
+        $statutValide = $this->statutRepository->findOneBy(['code' => StatutTacheEnum::VALIDE->value]);
+        $tache->setStatut($statutValide);
 
-		// On boucle sur les enfants assignés (utile si tâche partagée)
-		foreach ($tache->getAssignations() as $enfant) {
-			$this->financeService->crediter(
-				$enfant,
-				$tache->getModeleTache()->getMontant(),
-				TypeJournalEnum::TACHE_VALIDEE,
-				$tache->getModeleTache()->getNom() .
-					" du " .
-					$tache->getDatePrevue()->format("d/m/Y")
-			);
-		}
+        $this->em->flush();
+        return $tache;
+    }
 
-		$this->em->flush();
-		return $tache;
-	}
+	/**
+	 * Summary of marquerARefaire
+	 * @param int $tacheId
+	 * @param mixed $penaliteEnum
+	 * @throws NotFoundHttpException
+	 * @throws \DomainException
+	 * @return object
+	 */
+    public function marquerARefaire(int $tacheId, ?\App\Enum\PenaliteEnum $penaliteEnum = null): TachePlanifiee
+    {
+        $tache = $this->tacheRepository->find($tacheId);
 
-	public function marquerARefaire(
-		int $tacheId,
-		\App\Enum\PenaliteEnum $penaliteEnum
-	): TachePlanifiee {
-		$tache = $this->tacheRepository->find($tacheId);
+        if (!$tache) {
+            throw new NotFoundHttpException('Tâche introuvable');
+        }
 
-		if (!$tache) {
-			throw new NotFoundHttpException("Tâche introuvable");
-		}
+        if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_VALIDER->value) {
+            throw new \DomainException('Cette tâche ne peut pas être marquée à refaire.');
+        }
 
-		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_VALIDER->value) {
-			throw new \DomainException(
-				"Cette tâche ne peut pas être marquée à refaire."
-			);
-		}
+        $statutARefaire = $this->statutRepository->findOneBy(['code' => StatutTacheEnum::A_REFAIRE->value]);
+        $tache->setStatut($statutARefaire);
 
-		$statutARefaire = $this->statutRepository->findOneBy([
-			"code" => StatutTacheEnum::A_REFAIRE->value,
-		]);
-		$tache->setStatut($statutARefaire);
-		$tache->setPenalite($penaliteEnum);
+        // Détermination du montant du malus
+        $montantMalus = 0.0;
+        if ($penaliteEnum !== null) {
+            $montantMalus = abs($penaliteEnum->montant());
+            $tache->setPenalite($penaliteEnum);
+        } else {
+            // Sinon, on utilise le montant par défaut défini sur le modèle de tâche
+            $montantMalus = abs((float) ($tache->getModeleTache()->getMontant() ?? '0.00'));
+        }
 
-		// Application de la pénalité financière pour chaque enfant assigné
-		if ($penaliteEnum->montant() !== 0.0) {
-			foreach ($tache->getAssignations() as $enfant) {
-				$this->financeService->debiter(
-					$enfant,
-					(string) $penaliteEnum->montant(),
-					TypeJournalEnum::PENALITE,
-					"Pénalité : " .
-						$tache->getModeleTache()->getNom() .
-						" du " .
-						$tache->getDatePrevue()->format("d/m/Y")
-				);
-			}
-		}
+        if ($montantMalus > 0) {
+            foreach ($tache->getAssignations() as $enfant) {
+                $this->financeService->debiter(
+                    $enfant,
+                    (string) $montantMalus,
+                    TypeJournalEnum::PENALITE,
+                    'Malus : ' . $tache->getModeleTache()->getNom() . ' du ' . $tache->getDatePrevue()->format('d/m/Y')
+                );
+            }
+        }
 
-		$this->em->flush();
-		return $tache;
-	}
+        $this->em->flush();
+        return $tache;
+    }
 
+	/**
+	 * Summary of reprendre
+	 * @param int $tacheId
+	 * @throws NotFoundHttpException
+	 * @throws \DomainException
+	 * @return object
+	 */
 	public function reprendre(int $tacheId): TachePlanifiee
 	{
 		$tache = $this->tacheRepository->find($tacheId);
@@ -178,6 +196,13 @@ final class TacheService
 		return $tache;
 	}
 
+	/**
+	 * Summary of abandonner
+	 * @param int $tacheId
+	 * @throws NotFoundHttpException
+	 * @throws \DomainException
+	 * @return object
+	 */
 	public function abandonner(int $tacheId): TachePlanifiee
 	{
 		$tache = $this->tacheRepository->find($tacheId);

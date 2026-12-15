@@ -31,14 +31,16 @@ final class MarquerARefaireAction
 	public function __invoke(int $id, Request $request): Response
 	{
 		// On récupère la pénalité depuis le JSON envoyé par le JS
-		$data = json_decode($request->getContent(), true);
-		$penaliteCode = $data["penalite"] ?? "AUCUNE";
+        $data = json_decode($request->getContent(), true);
+        $penaliteCode = $data['penalite'] ?? null;
 
-		// On sécurise en transformant la string en Enum
-		$penaliteEnum =
-			PenaliteEnum::tryFrom($penaliteCode) ?? PenaliteEnum::AUCUNE;
+        // Si "DEFAUT" ou vide, on passe null au service pour utiliser le montant de la tâche
+        $penaliteEnum = null;
+        if ($penaliteCode && $penaliteCode !== 'DEFAUT') {
+            $penaliteEnum = PenaliteEnum::tryFrom($penaliteCode);
+        }
 
-		$tache = $this->tacheService->marquerARefaire($id, $penaliteEnum);
+        $tache = $this->tacheService->marquerARefaire($id, $penaliteEnum);
 		$dto = TacheResponseDto::fromEntity($tache);
 
 		return $this->responder->render($dto);

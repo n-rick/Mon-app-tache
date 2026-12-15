@@ -9,6 +9,7 @@ use App\Entity\Utilisateur;
 use App\Enum\StatutTacheEnum;
 use App\Repository\StatutTacheRepository;
 use App\Repository\TachePlanifieeRepository;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class PlanificationService
@@ -24,7 +25,7 @@ final class PlanificationService
 	public function planifier(
 		ModeleTache $modele,
 		\DateTimeInterface $date,
-		array $enfants
+		array|ArrayCollection $enfants
 	): TachePlanifiee {
 		$tache = new TachePlanifiee();
 		$tache->setModeleTache($modele);

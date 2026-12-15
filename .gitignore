@@ -21,3 +21,4 @@
 
 src/Command/CreateUsersCommand.php
 src/Command/SeedDataCommand.php
+config/reference.php

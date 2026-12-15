@@ -29,8 +29,8 @@ class ModeleTache
 	#[ORM\Column(nullable: true)]
 	private ?int $dureeParDefaut = null; // en minutes
 
-	#[ORM\Column(type: "decimal", precision: 8, scale: 2, nullable: true)]
-	private ?string $montant = "0.00";
+	#[ORM\Column(type: 'decimal', precision: 8, scale: 2, nullable: true)]
+	private ?string $montant = null;
 
 	public function getId(): ?int
 	{

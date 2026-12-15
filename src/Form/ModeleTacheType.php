@@ -20,10 +20,12 @@ final class ModeleTacheType extends AbstractType
 			->add("nom", TextType::class)
 			->add("icone", TextType::class)
 			->add("dureeParDefaut", IntegerType::class, ["required" => false])
-			->add("montant", NumberType::class, [
-				"scale" => 2,
-				"html5" => true,
-			]);
+            ->add('montant', NumberType::class, [
+                'scale' => 2,
+                'html5' => true,
+                'required' => false,
+                'empty_data' => null,
+            ]);
 	}
 
 	public function configureOptions(OptionsResolver $resolver): void

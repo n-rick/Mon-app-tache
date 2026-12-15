@@ -31,7 +31,7 @@ class TachePlanifiee
 	private ?\DateTimeInterface $datePrevue = null;
 
 	#[ORM\Column(type: "string", enumType: PenaliteEnum::class)]
-	private PenaliteEnum $penalite = PenaliteEnum::AUCUNE;
+	private ?PenaliteEnum $penalite = PenaliteEnum::AUCUNE;
 
 	#[ORM\Column]
 	private bool $estPartagee = false;
@@ -142,7 +142,7 @@ class TachePlanifiee
 		return $this->penalite;
 	}
 
-	public function setPenalite(PenaliteEnum $penalite): static
+	public function setPenalite(?PenaliteEnum $penalite): static
 	{
 		$this->penalite = $penalite;
 
