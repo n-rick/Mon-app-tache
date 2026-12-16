@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Finances{% endblock %}
+
+{% block body %}
+<main class="container">
+    <header class="app-nav">
+        <strong>Finances</strong>
+        <div class="nav-links">
+            <a href="{{ path('app_parent_dashboard') }}" role="button" class="secondary outline nav-btn">← Dashboard</a>
+            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
+        </div>
+    </header>
+
+    {# Configuration en haut #}
+    <details style="margin-bottom: 1rem;">
+        <summary role="button" class="outline">⚙️ Paramètres du cycle</summary>
+        <article>
+            {{ form_start(configForm) }}
+                {{ form_row(configForm.montantBaseDefaut) }}
+                {{ form_row(configForm.jourDebut) }}
+                {{ form_row(configForm.dureeCycleJours) }}
+                <button type="submit">Enregistrer la configuration</button>
+            {{ form_end(configForm) }}
+        </article>
+    </details>
+
+    {# Navigation cycle #}
+    <div class="week-nav">
+        <a href="{{ path('app_parent_finances', {'ref': debutCycle|date_modify('-' ~ dureeCycle ~ ' days')|date('Y-m-d')}) }}" role="button" class="secondary outline">← Préc.</a>
+        <span class="week-label">
+            {{ debutCycle|date('d/m') }} → {{ finCycle|date('d/m') }}
+        </span>
+        <a href="{{ path('app_parent_finances', {'ref': debutCycle|date_modify('+' ~ dureeCycle ~ ' days')|date('Y-m-d')}) }}" role="button" class="secondary outline">Suiv. →</a>
+    </div>
+
+    {# Bandeau d'actions #}
+    {% if etatCycle == 'cloture' %}
+        <p><span class="badge-statut statut-valide">Cycle clôturé</span></p>
+        <form method="post" onsubmit="return confirm('Ce cycle est clôturé. Voulez-vous le rouvrir ?');">
+            <input type="hidden" name="action" value="rouvrir">
+            <button type="submit" class="outline">🔓 Rouvrir le cycle</button>
+        </form>
+    {% elseif etatCycle == 'ouvert' %}
+        <form method="post" onsubmit="return confirm('Clôturer ce cycle ? Le solde final sera figé et les compteurs remis à 0.');">
+            <input type="hidden" name="action" value="cloturer">
+            <button type="submit" class="secondary outline">🔒 Clôturer le cycle</button>
+        </form>
+    {% else %}
+        <form method="post">
+            <input type="hidden" name="action" value="ouvrir">
+            <button type="submit" class="outline">🟢 Ouvrir le cycle</button>
+        </form>
+    {% endif %}
+
+    {# Cartes enfants #}
+    {% for item in resumes %}
+        <article class="tache-card">
+            <header>
+                <strong>{{ item.enfant.prenom }}</strong>
+                {% if item.resume.estCloture %}
+                    <span class="badge-statut statut-valide">Clôturé : {{ item.resume.montantFinal }} €</span>
+                {% endif %}
+            </header>
+            <div class="actions-grid" style="grid-template-columns: 1fr 1fr 1fr; text-align: center;">
+                <div>
+                    <small>Malus</small><br>
+                    <strong style="color: #dc2626;">-{{ item.resume.totalMalus }} €</strong>
+                </div>
+                <div>
+                    <small>Solde</small><br>
+                    <strong style="color: #2563eb; font-size: 1.3em;">{{ item.resume.soldeActuel }} €</strong>
+                </div>
+                <div>
+                    <small>Bonus</small><br>
+                    <strong style="color: #16a34a;">+{{ item.resume.totalBonus }} €</strong>
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+
+    <details style="margin-top: 1.5rem;">
+        <summary role="button">➕ Ajouter un Bonus / Malus manuel</summary>
+        <article>
+            {{ form_start(form) }}
+                {{ form_row(form.enfant) }}
+                {{ form_row(form.type) }}
+                {{ form_row(form.montant) }}
+                {{ form_row(form.motif) }}
+                <button type="submit">Enregistrer</button>
+            {{ form_end(form) }}
+        </article>
+    </details>
+</main>
+{% endblock %}

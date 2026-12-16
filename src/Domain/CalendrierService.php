@@ -14,14 +14,11 @@ final class CalendrierService
 	}
 
 	/** @return \App\Entity\TachePlanifiee[] */
-	public function getTachesDeLaSemaine(Utilisateur $user): array
-	{
-		// On fixe le début au lundi à 00:00:00
-		$debutSemaine = (new \DateTime("monday this week"))->format("Y-m-d");
-
-		// On fixe la fin au dimanche à 23:59:59 pour être sûr d'inclure toutes les tâches du dimanche
-		$finSemaine = (new \DateTime("sunday this week"))->format("Y-m-d");
-
+	public function getTachesDuCycle(
+		Utilisateur $user,
+		\DateTimeInterface $debut,
+		\DateTimeInterface $fin
+	): array {
 		return $this->repository
 			->createQueryBuilder("t")
 			->join("t.assignations", "u")
@@ -29,8 +26,8 @@ final class CalendrierService
 			->andWhere("t.datePrevue >= :debut")
 			->andWhere("t.datePrevue <= :fin")
 			->setParameter("userId", $user->getId())
-			->setParameter("debut", $debutSemaine)
-			->setParameter("fin", $finSemaine)
+			->setParameter("debut", $debut->format("Y-m-d"))
+			->setParameter("fin", $fin->format("Y-m-d"))
 			->getQuery()
 			->getResult();
 	}

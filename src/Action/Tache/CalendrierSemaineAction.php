@@ -4,9 +4,10 @@ declare(strict_types=1);
 namespace App\Action\Tache;
 
 use App\Domain\CalendrierService;
+use App\Domain\ConfigurationService;
+use App\Domain\FinanceService;
 use App\Dto\CalendrierSemaineDto;
 use App\Dto\TacheDto;
-use App\Entity\TachePlanifiee;
 use App\Entity\Utilisateur;
 use App\Responder\HtmlResponder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,6 +19,8 @@ final class CalendrierSemaineAction extends AbstractController
 {
 	public function __construct(
 		private readonly CalendrierService $calendrierService,
+		private readonly ConfigurationService $configurationService,
+		private readonly FinanceService $financeService,
 		private readonly HtmlResponder $responder
 	) {
 	}
@@ -29,13 +32,19 @@ final class CalendrierSemaineAction extends AbstractController
 		/** @var Utilisateur $user */
 		$user = $this->getUser();
 
-		// 1. Appel au Domaine
-		$taches = $this->calendrierService->getTachesDeLaSemaine($user);
+		$ref = new \DateTimeImmutable("today");
+		$debutCycle = $this->configurationService->getDebutCycle($ref);
+		$finCycle = $this->configurationService->getFinCycle($ref);
+		$joursCycle = $this->configurationService->getJoursCycle($ref);
 
-		// 2. Transformation en DTO (séparation des responsabilités)
+		$taches = $this->calendrierService->getTachesDuCycle(
+			$user,
+			$debutCycle,
+			$finCycle
+		);
+
 		$tachesParJour = [];
 		foreach ($taches as $tache) {
-			/** @var TachePlanifiee $tache */
 			$date = $tache->getDatePrevue()->format("Y-m-d");
 			$tachesParJour[$date][] = new TacheDto(
 				id: $tache->getId(),
@@ -46,16 +55,20 @@ final class CalendrierSemaineAction extends AbstractController
 			);
 		}
 
+		$resume = $this->financeService->getResumePeriodeCourante(
+			$user,
+			$debutCycle
+		);
+
 		$dto = new CalendrierSemaineDto(
 			prenom: $user->getPrenom(),
-			soldeActuel: $user->getSoldeActuel(),
+			resume: $resume,
 			tachesParJour: $tachesParJour
 		);
 
-		// 3. Le Responder s'occupe du rendu
 		return $this->responder->render("enfant/calendrier.html.twig", [
 			"calendrier" => $dto,
-			"debutSemaine" => new \DateTime("monday this week"),
+			"joursCycle" => $joursCycle,
 		]);
 	}
 }

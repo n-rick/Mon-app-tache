@@ -4,91 +4,112 @@
 
 {% block body %}
 <main class="container">
-    <nav>
-        <ul>
-            <li><strong>Salut {{ calendrier.prenom }} !</strong></li>
-        </ul>
-        <ul>
-            <li><a href="{{ path('app_logout') }}" role="button" class="secondary outline">Déconnexion</a></li>
-        </ul>
-    </nav>
+    <header class="app-nav">
+        <div>
+            <strong>Salut {{ calendrier.prenom }} !</strong>
+            <span style="font-size: 1.8em; font-weight: bold; margin-left: 0.5rem;">
+                {{ calendrier.resume.montantBase|number_format(0, ',', ' ') }}€
+            </span>
+        </div>
+        <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
+    </header>
 
-    <div class="grid">
-        <article style="text-align: center;">
-            <header>Mon argent de poche</header>
-            <h2>{{ calendrier.soldeActuel }} €</h2>
-        </article>
-    </div>
+    {% if calendrier.resume.estCloture %}
+    <p style="text-align: center;">
+        <span class="badge-statut statut-valide">
+            Cycle clôturé — Montant final : {{ calendrier.resume.montantFinal }} €
+        </span>
+    </p>
+{% endif %}
+
+    <article style="padding: 0.8rem; margin-bottom: 1.2rem;">
+        <div class="actions-grid" style="grid-template-columns: 1fr 1fr 1fr; text-align: center; margin-top: 0;">
+            <div>
+                <small>Malus</small><br>
+                <strong style="color: #dc2626; font-size: 1.05em;">-{{ calendrier.resume.totalMalus }}€</strong>
+            </div>
+            <div>
+                <small>Solde</small><br>
+                <strong style="color: #2563eb; font-size: 1.6em;">{{ calendrier.resume.soldeActuel }}€</strong>
+            </div>
+            <div>
+                <small>Bonus</small><br>
+                <strong style="color: #16a34a; font-size: 1.05em;">+{{ calendrier.resume.totalBonus }}€</strong>
+            </div>
+        </div>
+    </article>
 
     <h3>Ma semaine</h3>
 
-    <div class="grid">
-        {% set jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
+<div class="grid">
+    {% set nomsJours = {1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche'} %}
 
-        {% for i in 0..6 %}
-            {% set dateJour = debutSemaine|date_modify("+" ~ i ~ " days") %}
-            {% set dateKey = dateJour|date('Y-m-d') %}
+    {% for dateJour in joursCycle %}
+        {% set dateKey = dateJour|date('Y-m-d') %}
 
-            <article style="padding: 1rem; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 1rem;">
-                <header style="font-weight: bold; margin-bottom: 0.5rem;">
-                    {{ jours[i] }} {{ dateJour|date('d/m') }}
-                </header>
+        <article style="padding: 1rem; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 1rem;">
+            <header style="font-weight: bold; margin-bottom: 0.5rem;">
+                {{ nomsJours[dateJour|date('N')] }} {{ dateJour|date('d/m') }}
+            </header>
 
                 {% if calendrier.tachesParJour[dateKey] is defined %}
                     {% for tache in calendrier.tachesParJour[dateKey] %}
-    <div class="tache-card" style="background: #f4f4f4; padding: 0.8rem; border-radius: 5px; margin-bottom: 0.5rem;">
-        <span style="font-size: 1.5em;">{{ tache.icone }}</span>
-        <strong>{{ tache.nom }}</strong><br>
-        <small class="tache-statut">Statut : {{ tache.statutLibelle }}</small>
+                        <div class="tache-card" style="background: #f4f4f4; padding: 0.8rem; border-radius: 5px; margin-bottom: 0.5rem;">
+                            <span style="font-size: 1.5em;">{{ tache.icone }}</span>
+                            <strong>{{ tache.nom }}</strong><br>
+                            
+                            <small class="tache-statut badge-statut statut-{{ tache.statutCode|lower }}">
+                                Statut : {{ tache.statutLibelle }}
+                            </small>
 
-        {# On affiche le bouton seulement si la tâche est "A_FAIRE" #}
-        {# Bouton Démarrer #}
-        {% if tache.statutCode == 'A_FAIRE' %}
-          <button 
-        style="margin-top: 10px; padding: 5px 10px; font-size: 14px;"
-        data-controller="tache"
-        data-action="click->tache#demarrer"
-        data-tache-url-value="{{ path('api_tache_demarrer', {'id': tache.id}) }}"
-          >
-        Je commence
-        </button>
-      {% endif %}
-      {# Boutons pour le statut A_REFAIRE #}
-{% if tache.statutCode == 'A_REFAIRE' %}
-    <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;">
-        <button 
-            style="margin-bottom: 0; padding: 5px 10px; font-size: 14px; background-color: #f39c12; border-color: #f39c12;"
-            data-controller="tache"
-            data-action="click->tache#reprendre"
-            data-tache-url-value="{{ path('api_tache_reprendre', {'id': tache.id}) }}"
-        >
-            Je la refais
-        </button>
-        <button 
-            class="secondary"
-            style="margin-bottom: 0; padding: 5px 10px; font-size: 14px;"
-            data-controller="tache"
-            data-action="click->tache#abandonner"
-            data-tache-url-value="{{ path('api_tache_abandonner', {'id': tache.id}) }}"
-        >
-            J'abandonne
-        </button>
-    </div>
-{% endif %}
+                            {# Bouton Démarrer #}
+                            {% if tache.statutCode == 'A_FAIRE' %}
+                                <button 
+                                    style="margin-top: 10px; padding: 5px 10px; font-size: 14px;"
+                                    data-controller="tache"
+                                    data-action="click->tache#demarrer"
+                                    data-tache-url-value="{{ path('api_tache_demarrer', {'id': tache.id}) }}"
+                                >
+                                    Je commence
+                                </button>
+                            {% endif %}
 
-      {# Bouton Terminer #}
-      {% if tache.statutCode == 'EN_COURS' %}
-      <button 
-        style="margin-top: 10px; padding: 5px 10px; font-size: 14px; background-color: #2ecc71; border-color: #2ecc71;"
-        data-controller="tache"
-        data-action="click->tache#terminer"
-        data-tache-url-value="{{ path('api_tache_terminer', {'id': tache.id}) }}"
-        >
-        J'ai terminé !
-        </button>
-      {% endif %}
-    </div>
-{% endfor %}
+                            {# Boutons pour le statut A_REFAIRE #}
+                            {% if tache.statutCode == 'A_REFAIRE' %}
+                                <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 10px;">
+                                    <button 
+                                        style="margin-bottom: 0; padding: 5px 10px; font-size: 14px; background-color: #f39c12; border-color: #f39c12;"
+                                        data-controller="tache"
+                                        data-action="click->tache#reprendre"
+                                        data-tache-url-value="{{ path('api_tache_reprendre', {'id': tache.id}) }}"
+                                    >
+                                        Je la refais
+                                    </button>
+                                    <button 
+                                        class="secondary"
+                                        style="margin-bottom: 0; padding: 5px 10px; font-size: 14px;"
+                                        data-controller="tache"
+                                        data-action="click->tache#abandonner"
+                                        data-tache-url-value="{{ path('api_tache_abandonner', {'id': tache.id}) }}"
+                                    >
+                                        J'abandonne
+                                    </button>
+                                </div>
+                            {% endif %}
+
+                            {# Bouton Terminer #}
+                            {% if tache.statutCode == 'EN_COURS' %}
+                                <button 
+                                    style="margin-top: 10px; padding: 5px 10px; font-size: 14px; background-color: #2ecc71; border-color: #2ecc71;"
+                                    data-controller="tache"
+                                    data-action="click->tache#terminer"
+                                    data-tache-url-value="{{ path('api_tache_terminer', {'id': tache.id}) }}"
+                                >
+                                    J'ai terminé !
+                                </button>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
                 {% else %}
                     <p style="color: #999; font-size: 0.9em;">Aucune tâche</p>
                 {% endif %}

@@ -2,39 +2,39 @@
 
 namespace App\Repository;
 
-use App\Entity\ParametreMensuel;
+use App\Entity\Configuration;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<ParametreMensuel>
+ * @extends ServiceEntityRepository<Configuration>
  */
-class ParametreMensuelRepository extends ServiceEntityRepository
+class ConfigurationRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, ParametreMensuel::class);
+        parent::__construct($registry, Configuration::class);
     }
 
 //    /**
-//     * @return ParametreMensuel[] Returns an array of ParametreMensuel objects
+//     * @return Configuration[] Returns an array of Configuration objects
 //     */
 //    public function findByExampleField($value): array
 //    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
+//        return $this->createQueryBuilder('c')
+//            ->andWhere('c.exampleField = :val')
 //            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
+//            ->orderBy('c.id', 'ASC')
 //            ->setMaxResults(10)
 //            ->getQuery()
 //            ->getResult()
 //        ;
 //    }
 
-//    public function findOneBySomeField($value): ?ParametreMensuel
+//    public function findOneBySomeField($value): ?Configuration
 //    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
+//        return $this->createQueryBuilder('c')
+//            ->andWhere('c.exampleField = :val')
 //            ->setParameter('val', $value)
 //            ->getQuery()
 //            ->getOneOrNullResult()

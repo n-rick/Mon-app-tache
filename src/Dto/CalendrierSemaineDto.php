@@ -7,9 +7,8 @@ readonly final class CalendrierSemaineDto
 {
 	public function __construct(
 		public string $prenom,
-		public string $soldeActuel,
+		public ResumeFinancierDto $resume,
 		public array $tachesParJour
 	) {
-		// Tableau indexé par date (Y-m-d)
 	}
 }

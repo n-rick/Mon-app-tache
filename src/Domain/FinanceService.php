@@ -5,148 +5,249 @@ namespace App\Domain;
 
 use App\Dto\ResumeFinancierDto;
 use App\Entity\Journal;
-use App\Entity\ParametreMensuel;
+use App\Entity\Periode;
 use App\Entity\Utilisateur;
 use App\Enum\TypeJournalEnum;
+use App\Repository\JournalRepository;
+use App\Repository\PeriodeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class FinanceService
 {
-    private const MONTANT_BASE_DEFAUT = '15.00';
+	public function __construct(
+		private readonly EntityManagerInterface $em,
+		private readonly PeriodeRepository $periodeRepository,
+		private readonly JournalRepository $journalRepository,
+		private readonly ConfigurationService $configurationService
+	) {
+	}
 
-    public function __construct(
-        private readonly EntityManagerInterface $em,
-    ) {}
+	public function ouvrirPeriode(
+		Utilisateur $user,
+		?\DateTimeInterface $ref = null
+	): Periode {
+		$ref = $ref ?? new \DateTimeImmutable();
+		$config = $this->configurationService->getConfiguration();
+		$debut = $this->configurationService->getDebutCycle($ref);
+		$fin = $this->configurationService->getFinCycle($ref);
 
-    public function ouvrirMois(Utilisateur $user, string $mois): ParametreMensuel
-    {
-        $param = $this->em->getRepository(ParametreMensuel::class)
-            ->findOneBy(['utilisateur' => $user, 'mois' => $mois]);
+		$periode = $this->periodeRepository->findOneBy([
+			"utilisateur" => $user,
+			"dateDebut" => new \DateTime($debut->format("Y-m-d")),
+		]);
 
-        if (!$param) {
-            $param = new ParametreMensuel();
-            $param->setUtilisateur($user);
-            $param->setMois($mois);
-            $this->em->persist($param);
-        }
+		if ($periode) {
+			if (!$periode->isEstCloture()) {
+				throw new \DomainException(
+					"La période du {$debut->format(
+						"d/m/Y"
+					)} est déjà ouverte pour {$user->getPrenom()}."
+				);
+			}
+			return $this->rouvrirPeriode($periode);
+		}
 
-        $param->setMontantBase(self::MONTANT_BASE_DEFAUT);
-        $param->setEstCloture(false);
-        $param->setMontantFinal(null);
+		$periode = new Periode();
+		$periode->setUtilisateur($user);
+		$periode->setDateDebut(new \DateTime($debut->format("Y-m-d")));
+		$periode->setDateFin(new \DateTime($fin->format("Y-m-d")));
+		$periode->setMontantBase($config->getMontantBaseDefaut());
+		$periode->setEstCloture(false);
+		$periode->setMontantFinal(null);
+		$this->em->persist($periode);
 
-        $user->setSoldeActuel(self::MONTANT_BASE_DEFAUT);
+		$user->setSoldeActuel($config->getMontantBaseDefaut());
 
-        $this->em->flush();
-        return $param;
-    }
+		$this->em->flush();
+		return $periode;
+	}
 
-    public function cloturerMois(Utilisateur $user, string $mois): ParametreMensuel
-    {
-        $param = $this->em->getRepository(ParametreMensuel::class)
-            ->findOneBy(['utilisateur' => $user, 'mois' => $mois]);
+	public function rouvrirPeriode(Periode $periode): Periode
+	{
+		if (!$periode->isEstCloture()) {
+			throw new \DomainException("Cette période n'est pas clôturée.");
+		}
 
-        if (!$param) {
-            $param = $this->ouvrirMois($user, $mois);
-        }
+		$periode->setEstCloture(false);
+		$periode->setMontantFinal(null);
 
-        $resume = $this->getResumeMensuel($user, $mois);
-        $param->setMontantFinal($resume->soldeActuel);
-        $param->setEstCloture(true);
+		$resume = $this->getResumePeriode($periode);
+		$periode->getUtilisateur()->setSoldeActuel($resume->soldeActuel);
 
-        $this->em->flush();
-        return $param;
-    }
+		$this->em->flush();
+		return $periode;
+	}
 
-    public function getResumeMensuel(Utilisateur $user, ?string $mois = null): ResumeFinancierDto
-    {
-        $mois = $mois ?? date('Y-m');
+	public function cloturerPeriode(Periode $periode): Periode
+	{
+		if ($periode->isEstCloture()) {
+			throw new \DomainException("Cette période est déjà clôturée.");
+		}
 
-        $param = $this->em->getRepository(ParametreMensuel::class)
-            ->findOneBy(['utilisateur' => $user, 'mois' => $mois]);
+		$resume = $this->getResumePeriode($periode);
+		$periode->setMontantFinal($resume->soldeActuel);
+		$periode->setEstCloture(true);
 
-        $base = (float) ($param?->getMontantBase() ?? self::MONTANT_BASE_DEFAUT);
+		$periode->getUtilisateur()->setSoldeActuel("0.00");
 
-        $debut = new \DateTimeImmutable($mois . '-01 00:00:00');
-        $fin = $debut->modify('last day of this month')->setTime(23, 59, 59);
+		$this->em->flush();
+		return $periode;
+	}
 
-        $journaux = $this->em->getRepository(Journal::class)
-            ->createQueryBuilder('j')
-            ->where('j.utilisateur = :user')
-            ->andWhere('j.dateOperation BETWEEN :debut AND :fin')
-            ->setParameter('user', $user)
-            ->setParameter('debut', $debut)
-            ->setParameter('fin', $fin)
-            ->getQuery()
-            ->getResult();
+	public function getResumePeriodeCourante(
+		Utilisateur $user,
+		?\DateTimeInterface $ref = null
+	): ResumeFinancierDto {
+		$ref = $ref ?? new \DateTimeImmutable();
+		$debut = $this->configurationService->getDebutCycle($ref);
+		$fin = $this->configurationService->getFinCycle($ref);
 
-        $totalBonus = 0.0;
-        $totalMalus = 0.0;
+		$periode = $this->periodeRepository->findOneBy([
+			"utilisateur" => $user,
+			"dateDebut" => new \DateTime($debut->format("Y-m-d")),
+		]);
 
-        foreach ($journaux as $journal) {
-            $montant = (float) $journal->getMontant();
-            if ($montant > 0) {
-                $totalBonus += $montant;
-            } elseif ($montant < 0) {
-                $totalMalus += abs($montant);
-            }
-        }
+		if (!$periode) {
+			$config = $this->configurationService->getConfiguration();
 
-        $solde = max(0.0, $base + $totalBonus - $totalMalus);
+			return new ResumeFinancierDto(
+				dateDebut: $debut->format("Y-m-d"),
+				dateFin: $fin->format("Y-m-d"),
+				libelle: null,
+				montantBase: $config->getMontantBaseDefaut(),
+				totalMalus: "0.00",
+				totalBonus: "0.00",
+				soldeActuel: $config->getMontantBaseDefaut(),
+				estCloture: false,
+				montantFinal: null
+			);
+		}
 
-        // On synchronise le champ soldeActuel pour l'affichage rapide
-        if ($param && !$param->isEstCloture()) {
-            $user->setSoldeActuel(number_format($solde, 2, '.', ''));
-        }
+		return $this->getResumePeriode($periode);
+	}
 
-        return new ResumeFinancierDto(
-            mois: $mois,
-            montantBase: number_format($base, 2, '.', ''),
-            totalMalus: number_format($totalMalus, 2, '.', ''),
-            totalBonus: number_format($totalBonus, 2, '.', ''),
-            soldeActuel: number_format($solde, 2, '.', ''),
-            estCloture: $param?->isEstCloture() ?? false,
-            montantFinal: $param?->getMontantFinal(),
-        );
-    }
+	public function getResumePeriode(Periode $periode): ResumeFinancierDto
+	{
+		$debut = \DateTimeImmutable::createFromInterface(
+			$periode->getDateDebut()
+		)->setTime(0, 0, 0);
+		$fin = \DateTimeImmutable::createFromInterface(
+			$periode->getDateFin()
+		)->setTime(23, 59, 59);
 
-    public function crediter(Utilisateur $user, string $montant, TypeJournalEnum $type, string $description): void
-    {
-        $montant = abs((float) $montant);
-        if ($montant <= 0) return;
+		$journaux = $this->journalRepository
+			->createQueryBuilder("j")
+			->where("j.utilisateur = :user")
+			->andWhere("j.dateOperation BETWEEN :debut AND :fin")
+			->setParameter("user", $periode->getUtilisateur())
+			->setParameter("debut", $debut)
+			->setParameter("fin", $fin)
+			->getQuery()
+			->getResult();
 
-        $nouveauSolde = max(0.0, (float) $user->getSoldeActuel() + $montant);
-        $user->setSoldeActuel(number_format($nouveauSolde, 2, '.', ''));
+		$totalBonus = 0.0;
+		$totalMalus = 0.0;
 
-        $journal = new Journal();
-        $journal->setUtilisateur($user);
-        $journal->setDateOperation(new \DateTime());
-        $journal->setMontant(number_format($montant, 2, '.', ''));
-        $journal->setType($type);
-        $journal->setDescription($description);
+		foreach ($journaux as $journal) {
+			$montant = (float) $journal->getMontant();
+			if ($montant > 0) {
+				$totalBonus += $montant;
+			} elseif ($montant < 0) {
+				$totalMalus += abs($montant);
+			}
+		}
 
-        $this->em->persist($journal);
-        $this->em->flush();
-    }
+		$base = (float) $periode->getMontantBase();
+		$solde = max(0.0, $base + $totalBonus - $totalMalus);
 
-    public function debiter(Utilisateur $user, string $montantDemande, TypeJournalEnum $type, string $description): void
-    {
-        $soldeActuel = (float) $user->getSoldeActuel();
-        $montantDemande = abs((float) $montantDemande);
+		return new ResumeFinancierDto(
+			dateDebut: $periode->getDateDebut()->format("Y-m-d"),
+			dateFin: $periode->getDateFin()->format("Y-m-d"),
+			libelle: $periode->getLibelle(),
+			montantBase: number_format($base, 2, ".", ""),
+			totalMalus: number_format($totalMalus, 2, ".", ""),
+			totalBonus: number_format($totalBonus, 2, ".", ""),
+			soldeActuel: number_format($solde, 2, ".", ""),
+			estCloture: $periode->isEstCloture(),
+			montantFinal: $periode->getMontantFinal()
+		);
+	}
 
-        $montantEffectif = min($soldeActuel, $montantDemande);
-        if ($montantEffectif <= 0) return;
+	public function ajouterMouvementManuel(
+		Utilisateur $user,
+		string $type,
+		string $montant,
+		string $motif
+	): void {
+		$montantAbs = abs((float) $montant);
 
-        $nouveauSolde = max(0.0, $soldeActuel - $montantEffectif);
-        $user->setSoldeActuel(number_format($nouveauSolde, 2, '.', ''));
+		if ($type === "BONUS") {
+			$this->crediter(
+				$user,
+				(string) $montantAbs,
+				TypeJournalEnum::PRIME,
+				"Bonus : " . $motif
+			);
+		} elseif ($type === "MALUS") {
+			$this->debiter(
+				$user,
+				(string) $montantAbs,
+				TypeJournalEnum::PENALITE,
+				"Malus : " . $motif
+			);
+		}
+	}
 
-        $journal = new Journal();
-        $journal->setUtilisateur($user);
-        $journal->setDateOperation(new \DateTime());
-        $journal->setMontant(number_format(-$montantEffectif, 2, '.', ''));
-        $journal->setType($type);
-        $journal->setDescription($description);
+	public function crediter(
+		Utilisateur $user,
+		string $montant,
+		TypeJournalEnum $type,
+		string $description
+	): void {
+		$montant = abs((float) $montant);
+		if ($montant <= 0) {
+			return;
+		}
 
-        $this->em->persist($journal);
-        $this->em->flush();
-    }
+		$nouveauSolde = max(0.0, (float) $user->getSoldeActuel() + $montant);
+		$user->setSoldeActuel(number_format($nouveauSolde, 2, ".", ""));
+
+		$journal = new Journal();
+		$journal->setUtilisateur($user);
+		$journal->setDateOperation(new \DateTime());
+		$journal->setMontant(number_format($montant, 2, ".", ""));
+		$journal->setType($type);
+		$journal->setDescription($description);
+
+		$this->em->persist($journal);
+		$this->em->flush();
+	}
+
+	public function debiter(
+		Utilisateur $user,
+		string $montantDemande,
+		TypeJournalEnum $type,
+		string $description
+	): void {
+		$soldeActuel = (float) $user->getSoldeActuel();
+		$montantDemande = abs((float) $montantDemande);
+
+		$montantEffectif = min($soldeActuel, $montantDemande);
+		if ($montantEffectif <= 0) {
+			return;
+		}
+
+		$nouveauSolde = max(0.0, $soldeActuel - $montantEffectif);
+		$user->setSoldeActuel(number_format($nouveauSolde, 2, ".", ""));
+
+		$journal = new Journal();
+		$journal->setUtilisateur($user);
+		$journal->setDateOperation(new \DateTime());
+		$journal->setMontant(number_format(-$montantEffectif, 2, ".", ""));
+		$journal->setType($type);
+		$journal->setDescription($description);
+
+		$this->em->persist($journal);
+		$this->em->flush();
+	}
 }
