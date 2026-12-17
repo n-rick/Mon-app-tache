@@ -2,21 +2,21 @@
 {% block title %}Modifier une tâche{% endblock %}
 
 {% block body %}
-<main class="container">
-    <header class="app-nav">
-        <strong>Modifier une tâche</strong>
-        <div class="nav-links">
-            <a href="{{ path('app_parent_planification', {'debut': tache.datePrevue|date_modify('monday this week')|date('Y-m-d')}) }}" role="button" class="secondary outline nav-btn">← Retour</a>
-        </div>
-    </header>
+    <main class="container">
+        <header class="app-nav">
+            <strong>Modifier une tâche</strong>
+            <div class="nav-links">
+                <a href="{{ path('app_parent_planification', {'debut': tache.datePrevue|date_modify('monday this week')|date('Y-m-d')}) }}" role="button" class="secondary outline nav-btn">← Retour</a>
+            </div>
+        </header>
 
-    <article>
-        {{ form_start(form) }}
+        <article>
+            {{ form_start(form) }}
             {{ form_row(form.modeleTache) }}
             {{ form_row(form.datePrevue) }}
             {{ form_row(form.assignations) }}
             <button type="submit">Enregistrer</button>
-        {{ form_end(form) }}
-    </article>
-</main>
+            {{ form_end(form) }}
+        </article>
+    </main>
 {% endblock %}

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Action\Admin;
@@ -18,8 +19,7 @@ final class ModifierTacheAction extends AbstractController
 	public function __construct(
 		private readonly PlanificationService $service,
 		private readonly HtmlResponder $responder
-	) {
-	}
+	) {}
 
 	#[
 		Route(
@@ -37,11 +37,8 @@ final class ModifierTacheAction extends AbstractController
 				"error",
 				"Cette tâche est déjà clôturée financièrement et ne peut plus être modifiée."
 			);
-			return $this->redirectToRoute("app_parent_planification", [
-				"debut" => $tache
-					->getDatePrevue()
-					->modify("monday this week")
-					->format("Y-m-d"),
+			return $this->redirectToRoute('app_parent_planification', [
+				'ref' => $tache->getDatePrevue()->format('Y-m-d'),
 			]);
 		}
 		// Pré-remplissage du formulaire avec les valeurs actuelles
@@ -66,10 +63,8 @@ final class ModifierTacheAction extends AbstractController
 					$assignations
 				);
 				$this->addFlash("success", "Tâche modifiée.");
-				return $this->redirectToRoute("app_parent_planification", [
-					"debut" => $data["datePrevue"]
-						->modify("monday this week")
-						->format("Y-m-d"),
+				return $this->redirectToRoute('app_parent_planification', [
+					'ref' => $tache->getDatePrevue()->format('Y-m-d'),
 				]);
 			} catch (\DomainException $e) {
 				$this->addFlash("error", $e->getMessage());

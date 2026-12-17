@@ -3,69 +3,69 @@
 {% block title %}Tableau de bord - Parents{% endblock %}
 
 {% block body %}
-<main class="container">
-    <header class="app-nav">
-        <strong>Espace Parents</strong>
-        <div class="nav-links">
-            <a href="{{ path('app_parent_taches_index') }}" role="button" class="secondary outline nav-btn">Catalogue</a>
-            <a href="{{ path('app_parent_planification') }}" role="button" class="secondary outline nav-btn">Planifier</a>
-            <a href="{{ path('app_parent_finances') }}" role="button" class="secondary outline nav-btn">Finances</a>
-            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
-        </div>
-    </header>
+    <main class="container">
+        <header class="app-nav">
+            <strong>Espace Parents</strong>
+            <div class="nav-links">
+                <a href="{{ path('app_parent_taches_index') }}" role="button" class="secondary outline nav-btn">Catalogue</a>
+                <a href="{{ path('app_parent_planification') }}" role="button" class="secondary outline nav-btn">Planifier</a>
+                <a href="{{ path('app_parent_finances') }}" role="button" class="secondary outline nav-btn">Finances</a>
+                <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
+            </div>
+        </header>
 
-    <h2>Tâches en attente de validation</h2>
+        <h2>Tâches en attente de validation</h2>
 
-    {% if taches is empty %}
-        <article style="text-align: center;">
-            <p>Aucune tâche en attente. Tout est à jour ! 🎉</p>
-        </article>
-    {% else %}
-        {% for tache in taches %}
-            <article class="tache-card">
-                <div class="tache-header">
-                    <div class="tache-titre">
-                        <span style="font-size: 1.4em;">{{ tache.icone }}</span>
-                        <strong>{{ tache.nom }}</strong>
-                    </div>
-                    <span class="tag-enfant">👤 {{ tache.assigneA|join(', ') }}</span>
-                </div>
-
-                <p class="tache-statut" style="margin-bottom: 0;">
-                    <span class="badge-statut statut-{{ tache.statutCode|lower }}">
-    {{ tache.statutLibelle }}
-</span>
-                </p>
-
-                <div class="actions-grid">
-                    <button 
-                        data-controller="tache"
-                        data-action="click->tache#valider"
-                        data-tache-url-value="{{ path('api_tache_valider', {'id': tache.id}) }}"
-                    >
-                        ✅ Valider
-                    </button>
-
-                    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
-                        <select>
-                            <option value="DEFAUT">Malus par défaut (montant tâche)</option>
-                            <option value="AUCUNE">Sans pénalité</option>
-                            <option value="FAIBLE">Faible (-0.50 €)</option>
-                            <option value="MOYENNE">Moyenne (-1.00 €)</option>
-                            <option value="FORTE">Forte (-2.00 €)</option>
-                        </select>
-                        <button 
-                            class="secondary"
-                            data-controller="tache"
-                            data-action="click->tache#marquerARefaire"
-                            data-tache-url-value="{{ path('api_tache_a_refaire', {'id': tache.id}) }}"
-                        >
-                            ❌ À refaire
-                        </button>
-                    </div>
-                </div>
+        {% if taches is empty %}
+            <article style="text-align: center;">
+                <p>Aucune tâche en attente. Tout est à jour ! 🎉</p>
             </article>
-        {% endfor %}
-    {% endif %}
-</main>
+        {% else %}
+            {% for tache in taches %}
+                <article class="tache-card">
+                    <div class="tache-header">
+                        <div class="tache-titre">
+                            <span style="font-size: 1.4em;">{{ tache.icone }}</span>
+                            <strong>{{ tache.nom }}</strong>
+                        </div>
+                        <span class="tag-enfant">👤 {{ tache.assigneA|join(', ') }}</span>
+                    </div>
+
+                    <p class="tache-statut" style="margin-bottom: 0;">
+                        <span class="badge-statut statut-{{ tache.statutCode|lower }}">
+                            {{ tache.statutLibelle }}
+                        </span>
+                    </p>
+
+                    <div class="actions-grid">
+                        <button
+                            data-controller="tache"
+                            data-action="click->tache#valider"
+                            data-tache-url-value="{{ path('api_tache_valider', {'id': tache.id}) }}"
+                        >
+                            ✅ Valider
+                        </button>
+
+                        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                            <select>
+                                <option value="DEFAUT">Malus par défaut (montant tâche)</option>
+                                <option value="AUCUNE">Sans pénalité</option>
+                                <option value="FAIBLE">Faible (-0.50 €)</option>
+                                <option value="MOYENNE">Moyenne (-1.00 €)</option>
+                                <option value="FORTE">Forte (-2.00 €)</option>
+                            </select>
+                            <button
+                                class="secondary"
+                                data-controller="tache"
+                                data-action="click->tache#marquerARefaire"
+                                data-tache-url-value="{{ path('api_tache_a_refaire', {'id': tache.id}) }}"
+                            >
+                                ❌ À refaire
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        {% endif %}
+    </main>
 {% endblock %}

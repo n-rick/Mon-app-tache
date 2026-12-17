@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Action\Admin;
 
 use App\Domain\PlanificationService;
 use App\Entity\TachePlanifiee;
+use DateTime;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,9 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class SupprimerTacheAction extends AbstractController
 {
-	public function __construct(private readonly PlanificationService $service)
-	{
-	}
+	public function __construct(private readonly PlanificationService $service) {}
 
 	#[
 		Route(
@@ -43,11 +43,8 @@ final class SupprimerTacheAction extends AbstractController
 			$this->addFlash("error", $e->getMessage());
 		}
 
-		return $this->redirectToRoute("app_parent_planification", [
-			"debut" => $tache
-				->getDatePrevue()
-				->modify("monday this week")
-				->format("Y-m-d"),
+		return $this->redirectToRoute('app_parent_planification', [
+			'ref' => $tache->getDatePrevue()->format('Y-m-d'),
 		]);
 	}
 }
