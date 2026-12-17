@@ -22,18 +22,17 @@ final class TableauBordParentAction
 	#[IsGranted("ROLE_PARENT")]
 	public function __invoke(): Response
 	{
-		// 1. On récupère les tâches à valider via le Domaine
-		$tachesEntites = $this->tacheService->getTachesAValider();
+        $tachesAValider = $this->tacheService->getTachesAValider();
+        $tachesEnRetard = $this->tacheService->getTachesEnRetard();
 
-		// 2. On les transforme en DTOs (pour la vue)
-		$tachesDto = array_map(
-			fn($tache) => TacheResponseDto::fromEntity($tache),
-			$tachesEntites
-		);
+        $mapper = fn(array $entites) => array_map(
+            fn($tache) => TacheResponseDto::fromEntity($tache),
+            $entites
+        );
 
-		// 3. On affiche la vue
-		return $this->responder->render("parent/dashboard.html.twig", [
-			"taches" => $tachesDto,
-		]);
+        return $this->responder->render('parent/dashboard.html.twig', [
+            'taches' => $mapper($tachesAValider),
+            'tachesEnRetard' => $mapper($tachesEnRetard),
+        ]);
 	}
 }

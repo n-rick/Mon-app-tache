@@ -17,7 +17,7 @@
         <h2>Tâches en attente de validation</h2>
 
         {% if taches is empty %}
-            <article style="text-align: center;">
+            <article style="text-align: cionenter;">
                 <p>Aucune tâche en attente. Tout est à jour ! 🎉</p>
             </article>
         {% else %}
@@ -61,6 +61,49 @@
                                 data-tache-url-value="{{ path('api_tache_a_refaire', {'id': tache.id}) }}"
                             >
                                 ❌ À refaire
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        {% endif %}
+        <h2>Tâches en retard</h2>
+
+        {% if tachesEnRetard is empty %}
+            <article style="text-align: center;">
+                <p>Aucune tâche en retard. 👍</p>
+            </article>
+        {% else %}
+            {% for tache in tachesEnRetard %}
+                <article class="tache-card">
+                    <div class="tache-header">
+                        <div class="tache-titre">
+                            <span style="font-size: 1.4em;">{{ tache.icone }}</span>
+                            <strong>{{ tache.nom }}</strong>
+                        </div>
+                        <span class="tag-enfant">👤 {{ tache.assigneA|join(', ') }}</span>
+                    </div>
+
+                    <p style="margin-bottom: 0;">
+                        <span class="badge-statut statut-non_fait">⏳ Prévue le {{ tache.datePrevue }}</span>
+                    </p>
+
+                    <div class="actions-grid">
+                        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                            <select>
+                                <option value="DEFAUT">Malus par défaut</option>
+                                <option value="AUCUNE">Sans pénalité</option>
+                                <option value="FAIBLE">Faible (-0.50 €)</option>
+                                <option value="MOYENNE">Moyenne (-1.00 €)</option>
+                                <option value="FORTE">Forte (-2.00 €)</option>
+                            </select>
+                            <button
+                                class="secondary"
+                                data-controller="tache"
+                                data-action="click->tache#marquerNonFait"
+                                data-tache-url-value="{{ path('api_tache_non_fait', {'id': tache.id}) }}"
+                            >
+                                ❌ Marquer non fait
                             </button>
                         </div>
                     </div>

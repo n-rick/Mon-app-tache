@@ -46,13 +46,18 @@ final class CalendrierSemaineAction extends AbstractController
 		$tachesParJour = [];
 		foreach ($taches as $tache) {
 			$date = $tache->getDatePrevue()->format("Y-m-d");
-			$tachesParJour[$date][] = new TacheDto(
-				id: $tache->getId(),
-				icone: $tache->getModeleTache()->getIcone(),
-				nom: $tache->getModeleTache()->getNom(),
-				statutCode: $tache->getStatut()->getCode(),
-				statutLibelle: $tache->getStatut()->getLibelle()
-			);
+            $aujourdhui = (new \DateTimeImmutable('today'))->format('Y-m-d');
+            $enRetard = $tache->getStatut()->getCode() === 'A_FAIRE'
+                && $tache->getDatePrevue()->format('Y-m-d') < $aujourdhui;
+
+            $tachesParJour[$date][] = new TacheDto(
+                id: $tache->getId(),
+                icone: $tache->getModeleTache()->getIcone(),
+                nom: $tache->getModeleTache()->getNom(),
+                statutCode: $tache->getStatut()->getCode(),
+                statutLibelle: $tache->getStatut()->getLibelle(),
+                enRetard: $enRetard
+            );
 		}
 
 		$resume = $this->financeService->getResumePeriodeCourante(

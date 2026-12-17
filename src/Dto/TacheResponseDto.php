@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace App\Dto;
@@ -13,10 +14,10 @@ readonly final class TacheResponseDto
 		public string $icone,
 		public string $statutCode,
 		public string $statutLibelle,
-		public array $assigneA
-	) {
-		// <-- Liste des prénoms
-	}
+		public array $assigneA, // <-- Liste des prénoms
+		public string $datePrevue,
+	) {}
+
 
 	public static function fromEntity(TachePlanifiee $tache): self
 	{
@@ -30,7 +31,8 @@ readonly final class TacheResponseDto
 			assigneA: array_map(
 				fn($user) => $user->getPrenom(),
 				$tache->getAssignations()->toArray()
-			)
+			),
+			datePrevue: $tache->getDatePrevue()->format('d/m/Y'),
 		);
 	}
 }

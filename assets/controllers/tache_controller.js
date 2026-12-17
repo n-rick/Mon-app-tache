@@ -30,6 +30,14 @@ export default class extends Controller {
         this._appelerApi(event, "Envoi...", { penalite: penalite }, true);
     }
 
+    marquerNonFait(event) {
+        const carte = event.currentTarget.closest('.tache-card');
+        const select = carte.querySelector('select');
+        const penalite = select ? select.value : 'DEFAUT';
+
+        this._appelerApi(event, 'Envoi...', { penalite: penalite }, true);
+    }
+
     async _appelerApi(
         event,
         texteChargement,
