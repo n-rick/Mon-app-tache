@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ isNew ? 'Nouvelle prime' : 'Modifier ' ~ prime.libelle }}{% endblock %}
+
+{% block body %}
+<main class="container">
+    <header class="app-nav">
+        <strong>{{ isNew ? 'Nouvelle prime' : 'Modifier une prime' }}</strong>
+        <div class="nav-links">
+            <a href="{{ path('app_parent_primes_index') }}" role="button" class="secondary outline nav-btn">← Primes</a>
+        </div>
+    </header>
+
+    <article>
+        {{ form_start(form) }}
+            {{ form_row(form.code) }}
+            {{ form_row(form.libelle) }}
+            {{ form_row(form.montantDefaut) }}
+            {{ form_row(form.actif) }}
+            <button type="submit">Enregistrer</button>
+        {{ form_end(form) }}
+    </article>
+</main>
+{% endblock %}

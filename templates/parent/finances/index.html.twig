@@ -80,6 +80,17 @@
         {% endfor %}
 
         <details style="margin-top: 1.5rem;">
+            <summary role="button">🏅 Appliquer une prime</summary>
+            <article>
+                {{ form_start(primeForm) }}
+                {{ form_row(primeForm.enfant) }}
+                {{ form_row(primeForm.prime) }}
+                <button type="submit">Appliquer</button>
+                {{ form_end(primeForm) }}
+            </article>
+        </details>
+
+        <details style="margin-top: 1.5rem;">
             <summary role="button">➕ Ajouter un Bonus / Malus manuel</summary>
             <article>
                 {{ form_start(form) }}

@@ -7,6 +7,7 @@ use App\Domain\ConfigurationService;
 use App\Domain\FinanceService;
 use App\Entity\Periode;
 use App\Enum\RoleEnum;
+use App\Form\AppliquerPrimeType;
 use App\Form\ConfigurationType;
 use App\Form\MouvementFinancierType;
 use App\Repository\PeriodeRepository;
@@ -58,6 +59,25 @@ final class FinancesAction extends AbstractController
 		$finCycle = $this->configurationService->getFinCycle($ref);
 
 		$enfants = $this->userRepo->findBy(["role" => RoleEnum::ENFANT->value]);
+
+		$primeForm = $this->createForm(AppliquerPrimeType::class);
+        $primeForm->handleRequest($request);
+
+        if ($primeForm->isSubmitted() && $primeForm->isValid()) {
+            $data = $primeForm->getData();
+            $enfant = $data['enfant'];
+            /** @var \App\Entity\Prime $prime */
+            $prime = $data['prime'];
+
+            $this->financeService->ajouterMouvementManuel(
+                $enfant,
+                'BONUS',
+                $prime->getMontantDefaut(),
+                $prime->getLibelle()
+            );
+            $this->addFlash('success', 'Prime appliquée.');
+            return $this->redirectToRoute('app_parent_finances', ['ref' => $debutCycle->format('Y-m-d')]);
+        }
 
 		// 1. Formulaire de configuration
 		$configForm = $this->createForm(ConfigurationType::class, $config);
@@ -184,6 +204,7 @@ final class FinancesAction extends AbstractController
 			"resumes" => $resumes,
 			"configForm" => $configForm->createView(),
 			"form" => $mouvementForm->createView(),
+			'primeForm' => $primeForm->createView(),
 			"etatCycle" => $etatCycle,
 		]);
 	}
