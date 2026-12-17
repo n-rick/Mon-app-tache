@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Domain;
 
+use App\Dto\MouvementJournalDto;
 use App\Dto\ResumeFinancierDto;
 use App\Entity\Journal;
 use App\Entity\Periode;
@@ -22,6 +23,13 @@ final class FinanceService
 	) {
 	}
 
+	/**
+	 * Summary of ouvrirPeriode
+	 * @param Utilisateur $user
+	 * @param mixed $ref
+	 * @throws \DomainException
+	 * @return Periode
+	 */
 	public function ouvrirPeriode(
 		Utilisateur $user,
 		?\DateTimeInterface $ref = null
@@ -62,6 +70,12 @@ final class FinanceService
 		return $periode;
 	}
 
+	/**
+	 * Summary of rouvrirPeriode
+	 * @param Periode $periode
+	 * @throws \DomainException
+	 * @return Periode
+	 */
 	public function rouvrirPeriode(Periode $periode): Periode
 	{
 		if (!$periode->isEstCloture()) {
@@ -78,6 +92,12 @@ final class FinanceService
 		return $periode;
 	}
 
+	/**
+	 * Summary of cloturerPeriode
+	 * @param Periode $periode
+	 * @throws \DomainException
+	 * @return Periode
+	 */
 	public function cloturerPeriode(Periode $periode): Periode
 	{
 		if ($periode->isEstCloture()) {
@@ -94,6 +114,12 @@ final class FinanceService
 		return $periode;
 	}
 
+	/**
+	 * Summary of getResumePeriodeCourante
+	 * @param Utilisateur $user
+	 * @param mixed $ref
+	 * @return ResumeFinancierDto
+	 */
 	public function getResumePeriodeCourante(
 		Utilisateur $user,
 		?\DateTimeInterface $ref = null
@@ -126,6 +152,11 @@ final class FinanceService
 		return $this->getResumePeriode($periode);
 	}
 
+	/**
+	 * Summary of getResumePeriode
+	 * @param Periode $periode
+	 * @return ResumeFinancierDto
+	 */
 	public function getResumePeriode(Periode $periode): ResumeFinancierDto
 	{
 		$debut = \DateTimeImmutable::createFromInterface(
@@ -172,7 +203,15 @@ final class FinanceService
 			montantFinal: $periode->getMontantFinal()
 		);
 	}
-
+	
+	/**
+	 * Summary of ajouterMouvementManuel
+	 * @param Utilisateur $user
+	 * @param string $type
+	 * @param string $montant
+	 * @param string $motif
+	 * @return void
+	 */
 	public function ajouterMouvementManuel(
 		Utilisateur $user,
 		string $type,
@@ -198,6 +237,14 @@ final class FinanceService
 		}
 	}
 
+	/**
+	 * Summary of crediter
+	 * @param Utilisateur $user
+	 * @param string $montant
+	 * @param TypeJournalEnum $type
+	 * @param string $description
+	 * @return void
+	 */
 	public function crediter(
 		Utilisateur $user,
 		string $montant,
@@ -223,6 +270,14 @@ final class FinanceService
 		$this->em->flush();
 	}
 
+	/**
+	 * Summary of debiter
+	 * @param Utilisateur $user
+	 * @param string $montantDemande
+	 * @param TypeJournalEnum $type
+	 * @param string $description
+	 * @return void
+	 */
 	public function debiter(
 		Utilisateur $user,
 		string $montantDemande,
@@ -250,4 +305,30 @@ final class FinanceService
 		$this->em->persist($journal);
 		$this->em->flush();
 	}
+
+	/**
+	 * Summary of getMouvementsPeriode
+	 * @param Periode $periode
+	 * @return MouvementJournalDto[]
+	 */
+    public function getMouvementsPeriode(Periode $periode): array
+    {
+        $debut = \DateTimeImmutable::createFromInterface($periode->getDateDebut())->setTime(0, 0, 0);
+        $fin = \DateTimeImmutable::createFromInterface($periode->getDateFin())->setTime(23, 59, 59);
+
+        $journaux = $this->journalRepository->createQueryBuilder('j')
+            ->where('j.utilisateur = :user')
+            ->andWhere('j.dateOperation BETWEEN :debut AND :fin')
+            ->setParameter('user', $periode->getUtilisateur())
+            ->setParameter('debut', $debut)
+            ->setParameter('fin', $fin)
+            ->orderBy('j.dateOperation', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        return array_map(
+            fn(Journal $j) => MouvementJournalDto::fromEntity($j),
+            $journaux
+        );
+    }
 }

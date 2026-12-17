@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique{% endblock %}
+
+{% block body %}
+<main class="container">
+    <header class="app-nav">
+        <strong>Historique</strong>
+        <div class="nav-links">
+            <a href="{{ path('app_parent_dashboard') }}" role="button" class="secondary outline nav-btn">← Dashboard</a>
+            <a href="{{ path('app_parent_finances') }}" role="button" class="secondary outline nav-btn">Finances</a>
+            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
+        </div>
+    </header>
+
+    <form method="get" style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+        <select name="enfant" onchange="this.form.submit()">
+            <option value="">— Choisir un enfant —</option>
+            {% for e in enfants %}
+                <option value="{{ e.id }}" {{ enfantSelectionne and enfantSelectionne.id == e.id ? 'selected' : '' }}>
+                    {{ e.prenom }}
+                </option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit">Voir</button></noscript>
+    </form>
+
+    {% if not enfantSelectionne %}
+        <p>Sélectionne un enfant pour voir l'historique.</p>
+    {% elseif groupes is empty %}
+        <article style="text-align: center;">
+            <p>Aucune période enregistrée pour {{ enfantSelectionne.prenom }}.</p>
+        </article>
+    {% else %}
+        {% for groupe in groupes %}
+            <h3>{{ groupe.periode.dateDebut|date('d/m') }} → {{ groupe.periode.dateFin|date('d/m') }}
+                {% if groupe.periode.estCloture %}
+                    <span class="badge-statut statut-valide">Clôturé : {{ groupe.periode.montantFinal }} €</span>
+                {% else %}
+                    <span class="badge-statut statut-en_cours">En cours</span>
+                {% endif %}
+            </h3>
+
+            {% if groupe.lignes is empty %}
+                <p style="color:#999;">Aucun mouvement.</p>
+            {% else %}
+                {% for m in groupe.lignes %}
+                    <div class="tache-card" style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <small>{{ m.date }} — {{ m.type }}</small><br>
+                            <strong>{{ m.description }}</strong>
+                        </div>
+                        <div style="font-size: 1.05em; font-weight: bold; color: {{ m.estPositif ? '#16a34a' : '#dc2626' }};">
+                            {{ m.estPositif ? '+' : '' }}{{ m.montant }}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+</main>
+{% endblock %}

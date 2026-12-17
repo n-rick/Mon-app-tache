@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon historique{% endblock %}
+
+{% block body %}
+<main class="container">
+    <header class="app-nav">
+        <strong>Mon historique</strong>
+        <div class="nav-links">
+            <a href="{{ path('app_enfant_calendrier') }}" role="button" class="secondary outline nav-btn">← Calendrier</a>
+            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
+        </div>
+    </header>
+
+    <p style="text-align: center; font-size: 0.9em;">
+        Cycle du {{ debutCycle|date('d/m') }} au {{ finCycle|date('d/m') }}
+    </p>
+
+    <article style="padding: 0.8rem; margin-bottom: 1rem;">
+        <div class="actions-grid" style="grid-template-columns: 1fr 1fr 1fr; text-align: center; margin-top: 0;">
+            <div><small>Malus</small><br><strong style="color:#dc2626;">-{{ resume.totalMalus }}€</strong></div>
+            <div><small>Solde</small><br><strong style="color:#2563eb; font-size:1.4em;">{{ resume.soldeActuel }}€</strong></div>
+            <div><small>Bonus</small><br><strong style="color:#16a34a;">+{{ resume.totalBonus }}€</strong></div>
+        </div>
+    </article>
+
+    {% if mouvements is empty %}
+        <article style="text-align: center;">
+            <p>Aucun mouvement pour ce cycle.</p>
+        </article>
+    {% else %}
+        {% for m in mouvements %}
+            <div class="tache-card" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <small>{{ m.date }}</small><br>
+                    <strong>{{ m.description }}</strong>
+                </div>
+                <div style="font-size: 1.1em; font-weight: bold; color: {{ m.estPositif ? '#16a34a' : '#dc2626' }};">
+                    {{ m.estPositif ? '+' : '' }}{{ m.montant }}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+</main>
+{% endblock %}
