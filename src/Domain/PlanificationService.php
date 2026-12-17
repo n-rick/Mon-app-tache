@@ -48,17 +48,16 @@ final class PlanificationService
 	}
 
 	/** @return TachePlanifiee[] */
-	public function getTachesSemaine(\DateTimeInterface $debutSemaine): array
-	{
-		$debut = $debutSemaine->format("Y-m-d");
-		$fin = (clone $debutSemaine)->modify("+6 days")->format("Y-m-d");
-
+	public function getTachesPeriode(
+		\DateTimeInterface $debut,
+		\DateTimeInterface $fin
+	): array {
 		return $this->tacheRepository
 			->createQueryBuilder("t")
 			->where("t.datePrevue >= :debut")
 			->andWhere("t.datePrevue <= :fin")
-			->setParameter("debut", $debut)
-			->setParameter("fin", $fin)
+			->setParameter("debut", $debut->format("Y-m-d"))
+			->setParameter("fin", $fin->format("Y-m-d"))
 			->orderBy("t.datePrevue", "ASC")
 			->getQuery()
 			->getResult();

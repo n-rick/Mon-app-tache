@@ -27,21 +27,22 @@
     </details>
 
     <div class="week-nav">
-        <a href="{{ path('app_parent_planification', {'debut': debutSemaine|date_modify('-7 days')|date('Y-m-d')}) }}" role="button" class="secondary outline">← Préc.</a>
-        <span class="week-label">{{ debutSemaine|date('d/m') }} → {{ debutSemaine|date_modify('+6 days')|date('d/m') }}</span>
-        <a href="{{ path('app_parent_planification', {'debut': debutSemaine|date_modify('+7 days')|date('Y-m-d')}) }}" role="button" class="secondary outline">Suiv. →</a>
-    </div>
+    <a href="{{ path('app_parent_planification', {'ref': debutCycle|date_modify('-' ~ dureeCycle ~ ' days')|date('Y-m-d')}) }}" role="button" class="secondary outline">← Préc.</a>
+    <span class="week-label">{{ debutCycle|date('d/m') }} → {{ finCycle|date('d/m') }}</span>
+    <a href="{{ path('app_parent_planification', {'ref': debutCycle|date_modify('+' ~ dureeCycle ~ ' days')|date('Y-m-d')}) }}" role="button" class="secondary outline">Suiv. →</a>
+</div>
 
-    {% set jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] %}
-    {% for i in 0..6 %}
-        {% set dateJour = debutSemaine|date_modify("+" ~ i ~ " days") %}
-        {% set dateKey = dateJour|date('Y-m-d') %}
-        <article class="tache-card">
-            <header style="font-weight: bold; margin-bottom: 0.5rem; font-size: 0.95rem;">
-                {{ jours[i] }} {{ dateJour|date('d/m') }}
-            </header>
-            {% if tachesParJour[dateKey] is defined %}
-                {% for tache in tachesParJour[dateKey] %}
+    {% set nomsJours = {1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche'} %}
+{% set statutsVerrouilles = ['VALIDE', 'A_REFAIRE', 'NON_FAIT'] %}
+
+{% for dateJour in joursCycle %}
+    {% set dateKey = dateJour|date('Y-m-d') %}
+    <article class="tache-card">
+        <header style="font-weight: bold; margin-bottom: 0.5rem; font-size: 0.95rem;">
+            {{ nomsJours[dateJour|date('N')] }} {{ dateJour|date('d/m') }}
+        </header>
+        {% if tachesParJour[dateKey] is defined %}
+            {% for tache in tachesParJour[dateKey] %}
                     
 ...
 <div style="background: #f1f5f9; padding: 0.6rem; border-radius: 6px; margin-bottom: 0.4rem;">
@@ -78,10 +79,10 @@
     {% endif %}
 </div>
                 {% endfor %}
-            {% else %}
-                <p style="color: #999; font-size: 0.85em; margin-bottom: 0;">Aucune tâche</p>
-            {% endif %}
-        </article>
-    {% endfor %}
+        {% else %}
+            <p style="color: #999; font-size: 0.85em; margin-bottom: 0;">Aucune tâche</p>
+        {% endif %}
+    </article>
+{% endfor %}
 </main>
 {% endblock %}

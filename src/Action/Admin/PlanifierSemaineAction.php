@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Action\Admin;
 
+use App\Domain\ConfigurationService;
 use App\Domain\PlanificationService;
 use App\Dto\TacheSemaineDto;
 use App\Form\TachePlanifieeType;
@@ -17,6 +18,7 @@ final class PlanifierSemaineAction extends AbstractController
 {
 	public function __construct(
 		private readonly PlanificationService $planificationService,
+		private readonly ConfigurationService $configurationService,
 		private readonly HtmlResponder $responder
 	) {
 	}
@@ -31,34 +33,44 @@ final class PlanifierSemaineAction extends AbstractController
 	#[IsGranted("ROLE_PARENT")]
 	public function __invoke(Request $request): Response
 	{
-		// Date de début de semaine (lundi)
-		$debutParam = $request->query->get("debut");
+		$refParam = $request->query->get("ref");
 		try {
-			$debutSemaine = $debutParam
-				? new \DateTimeImmutable($debutParam)
-				: new \DateTimeImmutable("monday this week");
+			$ref = $refParam
+				? new \DateTimeImmutable($refParam)
+				: new \DateTimeImmutable("today");
 		} catch (\Exception) {
-			$debutSemaine = new \DateTimeImmutable("monday this week");
+			$ref = new \DateTimeImmutable("today");
 		}
-		$debutSemaine = $debutSemaine->modify("monday this week")->setTime(0, 0);
+
+		$debutCycle = $this->configurationService->getDebutCycle($ref);
+		$finCycle = $this->configurationService->getFinCycle($ref);
+		$joursCycle = $this->configurationService->getJoursCycle($ref);
+		$dureeCycle = count($joursCycle);
 
 		$form = $this->createForm(TachePlanifieeType::class);
 		$form->handleRequest($request);
 
 		if ($form->isSubmitted() && $form->isValid()) {
 			$data = $form->getData();
+			$assignations = is_array($data["assignations"])
+				? $data["assignations"]
+				: $data["assignations"]->toArray();
+
 			$this->planificationService->planifier(
 				$data["modeleTache"],
 				$data["datePrevue"],
-				$data["assignations"]
+				$assignations
 			);
 
 			return $this->redirectToRoute("app_parent_planification", [
-				"debut" => $debutSemaine->format("Y-m-d"),
+				"ref" => $data["datePrevue"]->format("Y-m-d"),
 			]);
 		}
 
-		$taches = $this->planificationService->getTachesSemaine($debutSemaine);
+		$taches = $this->planificationService->getTachesPeriode(
+			$debutCycle,
+			$finCycle
+		);
 		$tachesParJour = [];
 		foreach ($taches as $tache) {
 			$dto = TacheSemaineDto::fromEntity($tache);
@@ -67,7 +79,10 @@ final class PlanifierSemaineAction extends AbstractController
 
 		return $this->responder->render("parent/planification/index.html.twig", [
 			"form" => $form->createView(),
-			"debutSemaine" => $debutSemaine,
+			"debutCycle" => $debutCycle,
+			"finCycle" => $finCycle,
+			"joursCycle" => $joursCycle,
+			"dureeCycle" => $dureeCycle,
 			"tachesParJour" => $tachesParJour,
 		]);
 	}
