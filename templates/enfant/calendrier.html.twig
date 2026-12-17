@@ -11,8 +11,8 @@
                     {{ calendrier.resume.montantBase|number_format(0, ',', ' ') }}€
                 </span>
             </div>
-            <a href="{{ path('app_enfant_historique') }}" role="button" class="secondary outline nav-btn">Historique</a>
-            <a href="{{ path('app_logout') }}" role="button" class="danger outline nav-btn">Déconnexion</a>
+            <a href="{{ path('app_enfant_historique') }}" role="button" class="outline pico-color-blue-500 nav-btn">Historique</a>
+                <a href="{{ path('app_logout') }}" role="button" class="outline pico-color-red-500 nav-btn">Déconnexion</a>
         </header>
 
         {% if calendrier.resume.estCloture %}
