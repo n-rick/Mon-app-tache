@@ -5,12 +5,14 @@ namespace App\Action\Tache;
 
 use App\Domain\TacheService;
 use App\Dto\TacheResponseDto;
+use App\Entity\Utilisateur;
 use App\Responder\JsonResponder;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-final class DemarrerTacheAction
+final class DemarrerTacheAction extends AbstractController
 {
 	public function __construct(
 		private readonly TacheService $tacheService,
@@ -26,15 +28,13 @@ final class DemarrerTacheAction
 		)
 	]
 	#[IsGranted("ROLE_ENFANT")]
-	public function __invoke(int $id): Response
-	{
-		// 1. Appel au Domaine
-		$tache = $this->tacheService->demarrer($id);
+    public function __invoke(int $id): Response
+    {
+        /** @var Utilisateur $user */
+        $user = $this->getUser();
 
-		// 2. Transformation en DTO
-		$dto = TacheResponseDto::fromEntity($tache);
-
-		// 3. Réponse JSON
-		return $this->responder->render($dto);
-	}
+        $tache = $this->tacheService->demarrer($id, $user);
+        $dto = TacheResponseDto::fromEntity($tache);
+        return $this->responder->render($dto);
+    }
 }

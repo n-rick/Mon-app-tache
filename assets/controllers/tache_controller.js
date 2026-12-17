@@ -59,7 +59,14 @@ export default class extends Controller {
             }
 
             const reponse = await fetch(this.urlValue, options);
-            if (!reponse.ok) throw new Error("Erreur");
+            if (!reponse.ok) {
+                let msg = "Erreur lors de la requête";
+                try {
+                    const err = await reponse.json();
+                    if (err && err.message) msg = err.message;
+                } catch (_) {}
+                throw new Error(msg);
+            }
 
             const data = await reponse.json();
             statutSpan.textContent = "Statut : " + data.statutLibelle;
@@ -73,7 +80,7 @@ export default class extends Controller {
             }
         } catch (erreur) {
             console.error(erreur);
-            alert("Une erreur est survenue.");
+            alert(erreur.message || "Une erreur est survenue.");
             bouton.disabled = false;
             bouton.textContent = "Erreur";
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Domain;
 
 use App\Entity\TachePlanifiee;
+use App\Entity\Utilisateur;
 use App\Enum\StatutTacheEnum;
 use App\Enum\TypeJournalEnum;
 use App\Repository\StatutTacheRepository;
@@ -24,17 +25,18 @@ final class TacheService
 	/**
 	 * Summary of demarrer
 	 * @param int $tacheId
+	 * @param Utilisateur|null $user
 	 * @throws NotFoundHttpException
 	 * @throws \DomainException
 	 * @return object
 	 */
-	public function demarrer(int $tacheId): TachePlanifiee
-	{
-		$tache = $this->tacheRepository->find($tacheId);
-
-		if (!$tache) {
-			throw new NotFoundHttpException("Tâche introuvable");
-		}
+	public function demarrer(int $tacheId, ?Utilisateur $user = null): TachePlanifiee
+    {
+        $tache = $this->tacheRepository->find($tacheId);
+        if (!$tache) {
+            throw new NotFoundHttpException('Tâche introuvable');
+        }
+        $this->verifierProprietaire($tache, $user);
 
 		// Règle métier : on ne peut démarrer qu'une tâche "À FAIRE"
 		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_FAIRE->value) {
@@ -59,13 +61,13 @@ final class TacheService
 	 * @throws \DomainException
 	 * @return object
 	 */
-	public function terminer(int $tacheId): TachePlanifiee
-	{
-		$tache = $this->tacheRepository->find($tacheId);
-
-		if (!$tache) {
-			throw new NotFoundHttpException("Tâche introuvable");
-		}
+	public function terminer(int $tacheId, ?Utilisateur $user = null): TachePlanifiee
+    {
+        $tache = $this->tacheRepository->find($tacheId);
+        if (!$tache) {
+            throw new NotFoundHttpException('Tâche introuvable');
+        }
+        $this->verifierProprietaire($tache, $user);
 
 		// Règle métier : on ne peut terminer qu'une tâche "EN COURS"
 		if ($tache->getStatut()->getCode() !== StatutTacheEnum::EN_COURS->value) {
@@ -172,16 +174,19 @@ final class TacheService
 	/**
 	 * Summary of reprendre
 	 * @param int $tacheId
+	 * @param Utilisateur|null $user
 	 * @throws NotFoundHttpException
 	 * @throws \DomainException
 	 * @return object
 	 */
-	public function reprendre(int $tacheId): TachePlanifiee
-	{
-		$tache = $this->tacheRepository->find($tacheId);
-		if (!$tache) {
-			throw new NotFoundHttpException("Tâche introuvable");
-		}
+	public function reprendre(int $tacheId, ?Utilisateur $user = null): TachePlanifiee
+    {
+        $tache = $this->tacheRepository->find($tacheId);
+        if (!$tache) {
+            throw new NotFoundHttpException('Tâche introuvable');
+        }
+        $this->verifierProprietaire($tache, $user);
+
 		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_REFAIRE->value) {
 			throw new \DomainException(
 				'Seule une tâche "À refaire" peut être reprise.'
@@ -199,16 +204,19 @@ final class TacheService
 	/**
 	 * Summary of abandonner
 	 * @param int $tacheId
+	 * @param Utilisateur|null $user
 	 * @throws NotFoundHttpException
 	 * @throws \DomainException
 	 * @return object
 	 */
-	public function abandonner(int $tacheId): TachePlanifiee
-	{
-		$tache = $this->tacheRepository->find($tacheId);
-		if (!$tache) {
-			throw new NotFoundHttpException("Tâche introuvable");
-		}
+	public function abandonner(int $tacheId, ?Utilisateur $user = null): TachePlanifiee
+    {
+        $tache = $this->tacheRepository->find($tacheId);
+        if (!$tache) {
+            throw new NotFoundHttpException('Tâche introuvable');
+        }
+        $this->verifierProprietaire($tache, $user);
+
 		if ($tache->getStatut()->getCode() !== StatutTacheEnum::A_REFAIRE->value) {
 			throw new \DomainException(
 				'Seule une tâche "À refaire" peut être abandonnée.'
@@ -222,4 +230,19 @@ final class TacheService
 		$this->em->flush();
 		return $tache;
 	}
+
+	    private function verifierProprietaire(TachePlanifiee $tache, ?Utilisateur $user): void
+    {
+        if ($user === null) {
+            return; // Appel interne (ex. tests) — pas de contexte utilisateur
+        }
+
+        foreach ($tache->getAssignations() as $assigne) {
+            if ($assigne->getId() === $user->getId()) {
+                return;
+            }
+        }
+
+        throw new \DomainException('Cette tâche ne t\'est pas assignée.');
+    }
 }
