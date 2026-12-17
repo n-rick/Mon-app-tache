@@ -77,7 +77,10 @@ export default class extends Controller {
             }
 
             const data = await reponse.json();
-            statutSpan.textContent = "Statut : " + data.statutLibelle;
+
+            if (!supprimerCarte && statutSpan) {
+                statutSpan.textContent = "Statut : " + data.statutLibelle;
+            }
 
             if (supprimerCarte) {
                 carte.remove();
@@ -86,6 +89,7 @@ export default class extends Controller {
             } else {
                 bouton.remove();
             }
+            
         } catch (erreur) {
             console.error(erreur);
             alert(erreur.message || "Une erreur est survenue.");
