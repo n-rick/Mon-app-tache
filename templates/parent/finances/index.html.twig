@@ -1,16 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Finances{% endblock %}
+{% block title %}Espace Parents{% endblock %}
+{% block page_title %}Finance{% endblock %}
 
 {% block body %}
-    <main class="container">
-        <header class="app-nav">
-            <strong>Finances</strong>
-            <div class="nav-links">
-                <a href="{{ path('app_parent_dashboard') }}" role="button" class="secondary outline nav-btn">← Dashboard</a>
-                <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
-            </div>
-        </header>
+<main class="app-container">
 
         {# Configuration en haut #}
         <details style="margin-bottom: 1rem;">
@@ -91,7 +85,7 @@
         </details>
 
         <details style="margin-top: 1.5rem;">
-            <summary role="button">➕ Ajouter un Bonus / Malus manuel</summary>
+            <summary role="button">➕ Ajouter un Bonus / Malus</summary>
             <article>
                 {{ form_start(form) }}
                 {{ form_row(form.enfant) }}

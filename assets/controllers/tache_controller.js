@@ -31,11 +31,11 @@ export default class extends Controller {
     }
 
     marquerNonFait(event) {
-        const carte = event.currentTarget.closest('.tache-card');
-        const select = carte.querySelector('select');
-        const penalite = select ? select.value : 'DEFAUT';
+        const carte = event.currentTarget.closest(".tache-card");
+        const select = carte.querySelector("select");
+        const penalite = select ? select.value : "DEFAUT";
 
-        this._appelerApi(event, 'Envoi...', { penalite: penalite }, true);
+        this._appelerApi(event, "Envoi...", { penalite: penalite }, true);
     }
 
     async _appelerApi(
@@ -51,6 +51,9 @@ export default class extends Controller {
 
         bouton.disabled = true;
         bouton.textContent = texteChargement;
+
+        javascript;
+        window.dispatchEvent(new CustomEvent("loader:start"));
 
         try {
             const options = {
@@ -89,12 +92,13 @@ export default class extends Controller {
             } else {
                 bouton.remove();
             }
-            
         } catch (erreur) {
             console.error(erreur);
             alert(erreur.message || "Une erreur est survenue.");
             bouton.disabled = false;
             bouton.textContent = "Erreur";
+        } finally {
+            window.dispatchEvent(new CustomEvent("loader:stop"));
         }
     }
 }

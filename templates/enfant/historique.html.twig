@@ -1,16 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon historique{% endblock %}
+{% block title %}Espace Enfant{% endblock %}
+{% block page_title %}Mon historique{% endblock %}
 
 {% block body %}
-<main class="container">
-    <header class="app-nav">
-        <strong>Mon historique</strong>
-        <div class="nav-links">
-            <a href="{{ path('app_enfant_calendrier') }}" role="button" class="secondary outline nav-btn">← Calendrier</a>
-            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
-        </div>
-    </header>
+<main class="app-container">
 
     <p style="text-align: center; font-size: 0.9em;">
         Cycle du {{ debutCycle|date('d/m') }} au {{ finCycle|date('d/m') }}

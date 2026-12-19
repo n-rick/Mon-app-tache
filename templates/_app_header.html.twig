@@ -1,0 +1,6 @@
+<header class="app-header">
+    <h1>{{ title|default('Mon Espace') }}</h1>
+    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+        <a href="{{ path('app_logout') }}" class="btn-logout">Déconnexion</a>
+    {% endif %}
+</header>

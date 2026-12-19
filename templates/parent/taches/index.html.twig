@@ -1,18 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Catalogue des tâches{% endblock %}
+{% block title %}Espace Parents{% endblock %}
+{% block page_title %}Tâches{% endblock %}
 
 {% block body %}
-<main class="container">
-    <nav>
-        <ul>
-            <li><a href="{{ path('app_parent_dashboard') }}">← Dashboard</a></li>
-        </ul>
-        <ul>
-            <li><a href="{{ path('app_logout') }}" role="button" class="secondary outline">Déconnexion</a></li>
-        </ul>
-    </nav>
-
+<main class="app-container">
     <h2>Catalogue des tâches</h2>
 
     <p>
@@ -22,38 +14,33 @@
     <div class="table-responsive">
         <table role="grid">
             <thead>
-                <tr>
-                    <th class="hide-mobile">Code</th>
-                    <th>Icône</th>
-                    <th>Nom</th>
-                    <th class="hide-mobile">Durée</th>
-                    <th>Montant</th>
-                    <th>Modifier</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for modele in modeles %}
-                    <tr>
-                        <td class="hide-mobile"><code>{{ modele.code }}</code></td>
-                        <td style="font-size: 1.4em;">{{ modele.icone }}</td>
-                        <td>{{ modele.nom }}</td>
-                        <td class="hide-mobile">{{ modele.dureeParDefaut ? modele.dureeParDefaut ~ ' min' : '-' }}</td>
-                        <td>{{ modele.montant }} €</td>
-                        <td>
-                            <a href="{{ path('app_parent_tache_edit', {'id': modele.id}) }}"
-                               aria-label="Modifier {{ modele.nom }}"
-                               title="Modifier"
-                               style="font-size: 1.3em; text-decoration: none;">
-                                🔍
-                            </a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6">Aucune tâche dans le catalogue.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
+    <tr>
+        <th class="hide-mobile">Code</th>
+        <th>Icône</th>
+        <th>Nom</th>
+        <th class="hide-mobile">Durée</th>
+        <th>Montant</th>
+        <th></th>
+    </tr>
+</thead>
+<tbody>
+    {% for modele in modeles %}
+        <tr>
+            <td class="hide-mobile"><code>{{ modele.code }}</code></td>
+            <td style="font-size: 1.3em;">{{ modele.icone }}</td>
+            <td class="nom-cell"><strong>{{ modele.nom }}</strong></td>
+            <td class="hide-mobile">{{ modele.dureeParDefaut ? modele.dureeParDefaut ~ ' min' : '-' }}</td>
+            <td>{{ modele.montant ?? '0.00' }} €</td>
+            <td>
+                <div class="cell-actions">
+                    <a href="{{ path('app_parent_tache_edit', {'id': modele.id}) }}" role="button" class="secondary outline" aria-label="Modifier">🔍</a>
+                </div>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6">Aucune tâche dans le catalogue.</td></tr>
+    {% endfor %}
+</tbody>
         </table>
     </div>
 </main>

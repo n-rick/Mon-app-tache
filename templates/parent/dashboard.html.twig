@@ -1,22 +1,11 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tableau de bord - Parents{% endblock %}
+{% block title %}Espace Parents{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
 
 {% block body %}
-    <main class="container">
-        <header class="app-nav">
-            <strong>Espace Parents</strong>
-            <div class="nav-links">
-                <a href="{{ path('app_parent_taches_index') }}" role="button" class="outline secondary nav-btn">Catalogue</a>
-                <a href="{{ path('app_parent_planification') }}" role="button" class="outline pico-color-blue-650 nav-btn">Planifier</a>
-                <a href="{{ path('app_parent_finances') }}" role="button" class="outline pico-color-jade-650 nav-btn">Finances</a>
-                <a href="{{ path('app_parent_historique') }}" role="button" class="secondary outline nav-btn">Historique</a>
-                <a href="{{ path('app_parent_primes_index') }}" role="button" class="secondary outline nav-btn">Primes</a>
-                <a href="{{ path('app_logout') }}" role="button" class="outline pico-color-red-500 nav-btn">Déconnexion</a>
-            </div>
-        </header>
-
-        <h2>Tâches en attente de validation</h2>
+<main class="app-container">
+    <h2>Tâches en attente de validation</h2>
 
         {% if taches is empty %}
             <article style="text-align: cionenter;">

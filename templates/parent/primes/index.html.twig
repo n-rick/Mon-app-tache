@@ -1,46 +1,46 @@
 {% extends 'base.html.twig' %}
-{% block title %}Catalogue des primes{% endblock %}
+
+{% block title %}Espace Parents{% endblock %}
+{% block page_title %}Catalogue des primes{% endblock %}
 
 {% block body %}
-<main class="container">
-    <header class="app-nav">
-        <strong>Primes</strong>
-        <div class="nav-links">
-            <a href="{{ path('app_parent_dashboard') }}" role="button" class="secondary outline nav-btn">← Dashboard</a>
-            <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
-        </div>
-    </header>
+<main class="app-container">
 
     <p><a href="{{ path('app_parent_prime_new') }}" role="button">+ Nouvelle prime</a></p>
 
     <div class="table-responsive">
         <table role="grid">
             <thead>
-                <tr>
-                    <th>Libellé</th>
-                    <th>Montant</th>
-                    <th>Active</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for prime in primes %}
-                    <tr>
-                        <td><strong>{{ prime.libelle }}</strong><br><small><code>{{ prime.code }}</code></small></td>
-                        <td>{{ prime.montantDefaut }} €</td>
-                        <td>{{ prime.actif ? '✅' : '—' }}</td>
-                        <td style="display:flex; gap:0.3rem;">
-                            <a href="{{ path('app_parent_prime_edit', {'id': prime.id}) }}" role="button" class="secondary outline" style="padding:0.3rem 0.6rem; font-size:0.8rem; margin:0;">Modifier</a>
-                            <form method="post" action="{{ path('app_parent_prime_delete', {'id': prime.id}) }}" onsubmit="return confirm('Supprimer cette prime ?');" style="margin:0;">
-                                <input type="hidden" name="_token" value="{{ csrf_token('delete_prime_' ~ prime.id) }}">
-                                <button type="submit" class="secondary outline" style="padding:0.3rem 0.6rem; font-size:0.8rem; margin:0;">🗑️</button>
-                            </form>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="4">Aucune prime définie.</td></tr>
-                {% endfor %}
-            </tbody>
+    <tr>
+        <th>Libellé</th>
+        <th>Montant</th>
+        <th>Actif</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+<tbody>
+    {% for prime in primes %}
+        <tr>
+            <td class="nom-cell">
+                <strong>{{ prime.libelle }}</strong><br>
+                <small><code>{{ prime.code }}</code></small>
+            </td>
+            <td>{{ prime.montantDefaut }} €</td>
+            <td>{{ prime.actif ? '✅' : '—' }}</td>
+            <td>
+                <div class="cell-actions">
+                    <a href="{{ path('app_parent_prime_edit', {'id': prime.id}) }}" role="button" class="secondary outline">✏️</a>
+                    <form method="post" action="{{ path('app_parent_prime_delete', {'id': prime.id}) }}" onsubmit="return confirm('Supprimer cette prime ?');" style="margin:0;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_prime_' ~ prime.id) }}">
+                        <button type="submit" class="secondary outline">🗑️</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4">Aucune prime définie.</td></tr>
+    {% endfor %}
+</tbody>
         </table>
     </div>
 </main>

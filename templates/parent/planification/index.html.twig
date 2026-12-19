@@ -1,19 +1,11 @@
 {% set statutsVerrouilles = ['VALIDE', 'A_REFAIRE', 'NON_FAIT'] %}
 {% extends 'base.html.twig' %}
 
-{% block title %}Planification de la semaine{% endblock %}
+{% block title %}Espace Parents{% endblock %}
+{% block page_title %}Planigication{% endblock %}
 
 {% block body %}
-    <main class="container">
-        <header class="app-nav">
-            <strong>Planification</strong>
-            <div class="nav-links">
-                <a href="{{ path('app_parent_dashboard') }}" role="button" class="secondary outline nav-btn">← Dashboard</a>
-                <a href="{{ path('app_parent_taches_index') }}" role="button" class="secondary outline nav-btn">Catalogue</a>
-                <a href="{{ path('app_logout') }}" role="button" class="secondary outline nav-btn">Déconnexion</a>
-            </div>
-        </header>
-
+<main class="app-container">
         <details>
             <summary role="button">➕ Ajouter une tâche</summary>
             <article>

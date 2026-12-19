@@ -1,0 +1,47 @@
+{% set route = app.request.attributes.get('_route') %}
+
+<div data-controller="more">
+    <nav class="app-tabbar" aria-label="Navigation principale">
+        <div class="app-tabbar-inner">
+            {% if is_granted('ROLE_PARENT') %}
+                <a href="{{ path('app_parent_dashboard') }}" class="tab-item {{ route == 'app_parent_dashboard' ? 'active' }}">
+                    <span class="tab-icon">🏠</span><span>Accueil</span>
+                </a>
+                <a href="{{ path('app_parent_planification') }}" class="tab-item {{ route == 'app_parent_planification' ? 'active' }}">
+                    <span class="tab-icon">📅</span><span>Planifier</span>
+                </a>
+                <a href="{{ path('app_parent_finances') }}" class="tab-item {{ route == 'app_parent_finances' ? 'active' }}">
+                    <span class="tab-icon">💰</span><span>Finances</span>
+                </a>
+                <a href="{{ path('app_parent_historique') }}" class="tab-item {{ route == 'app_parent_historique' ? 'active' }}">
+                    <span class="tab-icon">📜</span><span>Historique</span>
+                </a>
+                <button type="button" class="tab-item" data-action="click->more#open">
+                    <span class="tab-icon">➕</span><span>Plus</span>
+                </button>
+            {% elseif is_granted('ROLE_ENFANT') %}
+                <a href="{{ path('app_enfant_calendrier') }}" class="tab-item {{ route == 'app_enfant_calendrier' ? 'active' }}">
+                    <span class="tab-icon">📅</span><span>Ma semaine</span>
+                </a>
+                <a href="{{ path('app_enfant_historique') }}" class="tab-item {{ route == 'app_enfant_historique' ? 'active' }}">
+                    <span class="tab-icon">📜</span><span>Historique</span>
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% if is_granted('ROLE_PARENT') %}
+    <dialog id="more-dialog" data-more-target="dialog" class="app-dialog">
+        <article>
+            <header style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Plus</strong>
+                <form method="dialog" style="margin:0;">
+                    <button type="submit" aria-label="Fermer" style="background:none;border:none;font-size:1.2rem;margin:0;padding:0.2rem 0.5rem;color:var(--app-muted);">✕</button>
+                </form>
+            </header>
+            <a href="{{ path('app_parent_taches_index') }}" role="button" class="btn-secondary-outline" style="width:100%; margin-bottom:0.5rem;">📋 Catalogue des tâches</a>
+            <a href="{{ path('app_parent_primes_index') }}" role="button" class="btn-success-outline" style="width:100%; margin-bottom:0.5rem;">🏅 Primes exceptionnelles</a>
+        </article>
+    </dialog>
+    {% endif %}
+</div>
